@@ -1,6 +1,7 @@
 # Arsitektur Kampung Master
 
-Aplikasi pengelola kos (nanti juga RT) berbalut game untuk pasar Indonesia.
+Aplikasi pengelola kos (nanti juga RT) yang lengkap dan profesional untuk pasar Indonesia.
+Tidak ada game, XP, level, lencana, atau dunia 3D.
 Stack: **React + Vite + TypeScript**, **Supabase** (Auth, Postgres, RLS), **Vercel**.
 UI berbahasa Indonesia dan **mobile-first**.
 
@@ -15,7 +16,10 @@ src/
     kos/          Manajemen kos: kamar, penghuni, kontrak, perawatan
     tagihan/      Invoice dan pembayaran
     notifikasi/   Pengumuman dan notifikasi
-    game/         XP, level, misi, lencana
+    dasbor/       Dasbor pemilik di Beranda
+    portal/       Beranda penghuni
+    bukti/        Bukti transfer dari penghuni
+    infobayar/    Info cara pembayaran
 supabase/
   migrations/     Migrasi SQL (urut timestamp) + kebijakan RLS
 docs/
@@ -27,6 +31,9 @@ mengimpor dari `index.ts` itu, bukan dari file internalnya.
 
 ## Kepemilikan folder
 
+Tabel di bawah masih pembagian lama dan sedang diperbarui Claude 1 untuk 8 Claude
+(lihat PR `claude-1/peran-audit`). Folder game dan dunia sudah dihapus.
+
 | Pemilik | Folder |
 |---|---|
 | Claude 1 | `src/app`, `src/lib` (kecuali `types`), `src/features/auth`, config root, CI, docs |
@@ -34,7 +41,6 @@ mengimpor dari `index.ts` itu, bukan dari file internalnya.
 | Claude 3 | `src/features/kos` |
 | Claude 4 | `src/features/tagihan` |
 | Claude 5 | `src/features/notifikasi` |
-| Claude 6 | `src/features/game` |
 
 Aturan: hanya ubah folder milikmu. Butuh perubahan di folder orang lain? Tulis di
 deskripsi PR atau minta pemiliknya. Pendaftaran route baru dilakukan di
@@ -56,9 +62,9 @@ Semua tabel memakai `id uuid` (primary key), `created_at timestamptz`, dan RLS a
 | `payments` | Pembayaran atas invoice (jumlah, metode, tanggal bayar) |
 | `maintenance_requests` | Laporan perawatan/perbaikan dari penghuni |
 | `announcements` | Pengumuman dari pengelola ke penghuni/warga |
-| `xp_events` | Log perolehan XP untuk game (pengguna, sumber, poin) |
+| `payment_proofs` | Bukti transfer dari penghuni, ditinjau pemilik |
 
-Skema kolom lengkap dan RLS didefinisikan Claude 2 di `supabase/migrations`.
+Skema kolom lengkap dan RLS didefinisikan di `supabase/migrations`.
 Tipe TypeScript-nya ada di `src/lib/types`.
 
 ## Konvensi
