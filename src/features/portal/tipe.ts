@@ -32,6 +32,7 @@ export interface PerbaikanSaya {
 }
 
 export interface DataPortal {
+  kampungId: string
   namaPenghuni: string
   namaKos: string
   kodeKamar: string | null
