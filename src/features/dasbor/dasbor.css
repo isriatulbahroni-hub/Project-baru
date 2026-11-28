@@ -1,0 +1,37 @@
+.dasbor { display: grid; gap: 1rem; margin: 1rem 0; }
+.dasbor-info { margin: 0; color: var(--abu); font-size: .875rem; }
+
+.dasbor-kartu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.dasbor-kartu { display: grid; gap: .15rem; align-content: start; padding: .8rem; border: 1px solid var(--garis); border-radius: .75rem; background: #fff; min-width: 0; }
+.dasbor-kartu__judul { font-size: .75rem; color: var(--abu); }
+.dasbor-kartu__nilai { font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+.dasbor-kartu__catatan { font-size: .75rem; color: var(--abu); }
+.dasbor-kartu--baik .dasbor-kartu__nilai { color: var(--hijau-tua); }
+.dasbor-kartu--awas { border-color: #fecaca; background: #fef2f2; }
+.dasbor-kartu--awas .dasbor-kartu__nilai { color: #b91c1c; }
+
+.dasbor-blok { display: grid; gap: .6rem; padding: .9rem; border: 1px solid var(--garis); border-radius: .75rem; background: #fff; }
+.dasbor-judul { margin: 0; font-size: 1rem; }
+.dasbor-subjudul { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .85rem; }
+.dasbor-subjudul a { font-size: .75rem; font-weight: 400; color: var(--hijau-tua); }
+.dasbor-grup { display: grid; gap: .4rem; }
+
+.dasbor-tren { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; align-items: end; }
+.dasbor-tren__kolom { display: grid; gap: .25rem; justify-items: center; min-width: 0; }
+.dasbor-tren__nilai { font-size: .65rem; color: var(--abu); white-space: nowrap; }
+.dasbor-tren__batang { width: 100%; max-width: 2.25rem; height: 5.5rem; display: flex; align-items: flex-end; background: #f1f5f9; border-radius: .35rem; overflow: hidden; }
+.dasbor-tren__isi { width: 100%; background: var(--hijau); border-radius: .35rem .35rem 0 0; }
+.dasbor-tren__label { font-size: .7rem; color: var(--abu); }
+
+.dasbor-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.dasbor-daftar li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--garis); font-size: .875rem; }
+.dasbor-daftar li:first-child { border-top: 0; }
+.dasbor-daftar li > span { display: grid; min-width: 0; }
+.dasbor-daftar small { color: var(--abu); font-size: .75rem; }
+.dasbor-daftar__nilai { text-align: right; font-weight: 600; white-space: nowrap; }
+.dasbor-daftar__nilai small { font-weight: 400; }
+.dasbor-daftar__nilai--awas { color: #b91c1c; }
+
+.dasbor-label { padding: .15rem .5rem; border-radius: 999px; font-size: .7rem; text-transform: capitalize; background: #f1f5f9; color: var(--abu); }
+.dasbor-label--tinggi { background: #fef2f2; color: #b91c1c; }
+.dasbor-label--sedang { background: #fffbeb; color: #92400e; }

@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
+import { Dasbor } from '../../features/dasbor'
 import { LevelKos } from '../../features/game'
 
-/** Beranda: ringkasan kos. Kartu level hanya tampil untuk pemilik kos. */
+/** Beranda: ringkasan kos. Kartu level dan dasbor hanya tampil untuk pemilik kos. */
 export const BerandaPage = () => (
   <section>
     <h1>Beranda</h1>
     <LevelKos />
+    <Dasbor />
     <p className="placeholder">
       Kelola kamar dan penghuni di <Link to="/kos">Kos</Link>, pantau pembayaran di{' '}
       <Link to="/tagihan">Tagihan</Link>.
