@@ -1,0 +1,36 @@
+.notif { display: grid; gap: .75rem; }
+.notif-bagian { display: grid; gap: .75rem; }
+.notif-kecil { color: var(--abu); font-size: .8rem; margin: 0; }
+.notif-isi { margin: .4rem 0; white-space: pre-wrap; word-break: break-word; }
+
+.notif-tab { display: flex; border-bottom: 1px solid var(--garis); }
+.notif-tab__item { flex: 1; padding: .7rem .25rem; background: none; border: 0; border-bottom: 2px solid transparent; font-size: .9rem; color: var(--abu); cursor: pointer; }
+.notif-tab__item.is-aktif { color: var(--hijau-tua); border-bottom-color: var(--hijau); font-weight: 600; }
+
+.notif-kartu { border: 1px solid var(--garis); border-radius: .75rem; padding: .75rem; display: grid; gap: .5rem; }
+.notif-kartu summary { cursor: pointer; font-weight: 600; }
+.notif-kepala { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.notif-baris { display: flex; gap: .5rem; align-items: center; }
+.notif-baris--antar { justify-content: space-between; }
+.notif-baris--gulir { overflow-x: auto; padding-bottom: .25rem; }
+
+.notif-field { display: grid; gap: .25rem; font-size: .875rem; }
+.notif-field input, .notif-field textarea, .notif-field select { padding: .65rem .75rem; font: inherit; font-size: 1rem; border: 1px solid var(--garis); border-radius: .5rem; background: #fff; }
+.notif-field textarea { resize: vertical; }
+
+.notif-chip { padding: .4rem .8rem; border-radius: 999px; border: 1px solid var(--garis); background: #fff; font-size: .85rem; white-space: nowrap; cursor: pointer; }
+.notif-chip.is-aktif { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+
+.notif-badge { display: inline-block; margin-left: .4rem; padding: .1rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 600; background: #e5e7eb; color: #374151; }
+.notif-badge--telat, .notif-badge--ditolak { background: #fee2e2; color: #b91c1c; }
+.notif-badge--baru { background: #dbeafe; color: #1d4ed8; }
+.notif-badge--diproses { background: #fef3c7; color: #92400e; }
+.notif-badge--selesai { background: #dcfce7; color: #15803d; }
+
+.notif-riwayat ul { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.notif-cuplikan { font-size: .85rem; white-space: pre-wrap; word-break: break-word; }
+
+.notif-lembar { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .4); display: flex; align-items: flex-end; justify-content: center; }
+.notif-lembar__isi { width: 100%; max-width: 32rem; max-height: 90dvh; overflow-y: auto; background: #fff; border-radius: 1rem 1rem 0 0; padding: 1rem; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); display: grid; gap: .75rem; }
+.notif-lembar__kepala { display: flex; justify-content: space-between; align-items: center; }
+.notif-lembar__kepala h2 { font-size: 1.05rem; margin: 0; }
