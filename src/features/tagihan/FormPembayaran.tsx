@@ -93,7 +93,7 @@ export default function FormPembayaran({ tagihan, kampungId, onTutup, onTersimpa
     try {
       const url = await urlBukti(path)
       if (jendela) jendela.location.href = url
-      else window.location.href = url
+      else window.location.assign(url)
     } catch (err) {
       jendela?.close()
       setPesan(pesanError(err, 'Foto bukti tidak bisa dibuka.'))
