@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { pesanError } from '../../lib/errors'
 import { useAuth } from './AuthContext'
+import TombolMata from './TombolMata'
 import './auth.css'
 
 /** Halaman membuat kata sandi baru setelah pengguna membuka tautan "lupa kata sandi" dari email. */
@@ -84,14 +85,7 @@ export default function AturUlangPage() {
                       value={sandi}
                       onChange={(e) => setSandi(e.target.value)}
                     />
-                    <button
-                      type="button"
-                      className="mw__mata"
-                      onClick={() => setLihat((v) => !v)}
-                      aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    >
-                      {lihat ? 'Sembunyi' : 'Lihat'}
-                    </button>
+                    <TombolMata tampil={lihat} onToggle={() => setLihat((v) => !v)} />
                   </div>
                 </label>
                 <label className="mw__medan">

@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { supabase, isSupabaseConfigured } from '../../lib/supabase'
 import { pesanError } from '../../lib/errors'
 import { useAuth } from './AuthContext'
+import TombolMata from './TombolMata'
 import './auth.css'
 
 type Mode = 'masuk' | 'kode' | 'daftar' | 'lupa'
@@ -36,6 +37,7 @@ export default function LoginPage() {
   const [langkah, setLangkah] = useState<LangkahKode>('minta')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [ulang, setUlang] = useState('')
   const [kode, setKode] = useState('')
   const [lihat, setLihat] = useState(false)
   const [jeda, setJeda] = useState(0)
@@ -56,6 +58,7 @@ export default function LoginPage() {
     setMode(m)
     setLangkah('minta')
     setKode('')
+    setUlang('')
     setError(null)
     setInfo(null)
   }
@@ -81,6 +84,10 @@ export default function LoginPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
       } else if (mode === 'daftar') {
+        if (password !== ulang) {
+          setError('Kedua kata sandi belum sama.')
+          return
+        }
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -201,15 +208,24 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
-                  <button
-                    type="button"
-                    className="mw__mata"
-                    onClick={() => setLihat((v) => !v)}
-                    aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                  >
-                    {lihat ? 'Sembunyi' : 'Lihat'}
-                  </button>
+                  <TombolMata tampil={lihat} onToggle={() => setLihat((v) => !v)} />
                 </div>
+              </label>
+            )}
+
+            {mode === 'daftar' && (
+              <label className="mw__medan">
+                <span>Ulangi kata sandi</span>
+                <input
+                  className="mw__input"
+                  type={lihat ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  placeholder="Ketik ulang kata sandi"
+                  required
+                  minLength={6}
+                  value={ulang}
+                  onChange={(e) => setUlang(e.target.value)}
+                />
               </label>
             )}
 
