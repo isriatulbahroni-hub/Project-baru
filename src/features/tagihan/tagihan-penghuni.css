@@ -1,0 +1,15 @@
+.tp { display: grid; gap: .6rem; padding: .9rem; border: 1px solid var(--garis); border-radius: .75rem; background: #fff; }
+.tp-judul { margin: 0; font-size: 1rem; }
+.tp-info { margin: 0; color: var(--abu); font-size: .8rem; }
+.tp-ringkas { margin: 0; font-size: .9rem; }
+
+.tp-daftar { list-style: none; margin: 0; padding: 0; display: grid; }
+.tp-daftar li { display: grid; gap: .15rem; padding: .55rem 0; border-top: 1px solid var(--garis); font-size: .875rem; }
+.tp-daftar li:first-child { border-top: 0; }
+.tp-baris { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.tp-baris > span { display: grid; min-width: 0; }
+.tp-baris .btn--link { padding: 0; white-space: nowrap; }
+
+.tp-status { padding: .15rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 600; background: #fffbeb; color: #92400e; white-space: nowrap; }
+.tp-status--lunas { background: #f0fdf4; color: var(--hijau-tua); }
+.tp-status--telat { background: #fef2f2; color: #b91c1c; }

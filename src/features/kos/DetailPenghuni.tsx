@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatRupiah, formatTanggal } from '../../lib/format'
 import type { Lease, Room, Tenant } from '../../lib/types'
+import { TagihanPenghuni } from '../tagihan'
 import { hapusPenghuni, pesanKos } from './api'
 import Lencana from './Lencana'
 import type { SheetState } from './tipe'
@@ -81,6 +82,13 @@ export default function DetailPenghuni({ penghuni, kontrak, kamarPerId, onBuka, 
           </ul>
         )}
       </section>
+
+      <TagihanPenghuni
+        kampungId={penghuni.kampung_id}
+        tenantId={penghuni.id}
+        namaPenghuni={penghuni.nama}
+        kodeKamar={kamar?.kode ?? null}
+      />
 
       {error && (
         <p className="alert alert--error" role="alert">
