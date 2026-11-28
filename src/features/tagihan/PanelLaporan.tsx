@@ -50,8 +50,8 @@ export default function PanelLaporan({ kampungId }: { kampungId: string }) {
             <div className="tg-kecil">Pemasukan bulan ini</div>
             <div className="tg-angka">{formatRupiah(l.pemasukan)}</div>
             <div className="tg-kecil">
-              {l.jumlahPembayaran} pembayaran · Tunai {formatRupiah(l.pemasukanTunai)} · Transfer{' '}
-              {formatRupiah(l.pemasukanTransfer)}
+              {l.jumlahPembayaran} pembayaran · Tunai {formatRupiah(l.pemasukanTunai)} · Transfer bank{' '}
+              {formatRupiah(l.pemasukanTransfer)} · QRIS {formatRupiah(l.pemasukanQris)}
               {l.pemasukanLain > 0 ? ` · Lainnya ${formatRupiah(l.pemasukanLain)}` : ''}
             </div>
           </section>

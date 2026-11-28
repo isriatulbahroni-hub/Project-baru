@@ -15,12 +15,13 @@ interface Props {
 
 const METODE: { nilai: MetodeManual; label: string }[] = [
   { nilai: 'tunai', label: 'Tunai' },
-  { nilai: 'transfer', label: 'Transfer' },
+  { nilai: 'transfer', label: 'Transfer bank' },
+  { nilai: 'qris', label: 'QRIS' },
 ]
 
 const LABEL_METODE: Record<string, string> = {
   tunai: 'Tunai',
-  transfer: 'Transfer',
+  transfer: 'Transfer bank',
   qris: 'QRIS',
   lainnya: 'Lainnya',
 }

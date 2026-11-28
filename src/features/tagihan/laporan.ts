@@ -67,11 +67,13 @@ export function hitungLaporan(d: DataLaporan): LaporanBulanan {
   let pemasukan = 0
   let pemasukanTunai = 0
   let pemasukanTransfer = 0
+  let pemasukanQris = 0
   let pemasukanLain = 0
   for (const p of d.pembayaranBulan) {
     pemasukan += p.jumlah
     if (p.metode === 'tunai') pemasukanTunai += p.jumlah
     else if (p.metode === 'transfer') pemasukanTransfer += p.jumlah
+    else if (p.metode === 'qris') pemasukanQris += p.jumlah
     else pemasukanLain += p.jumlah
   }
 
@@ -80,6 +82,7 @@ export function hitungLaporan(d: DataLaporan): LaporanBulanan {
     pemasukan,
     pemasukanTunai,
     pemasukanTransfer,
+    pemasukanQris,
     pemasukanLain,
     jumlahPembayaran: d.pembayaranBulan.length,
     jumlahTagihan: d.tagihanPeriode.length,
