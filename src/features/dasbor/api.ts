@@ -12,12 +12,14 @@ interface BarisKamar {
 interface BarisPenghuni {
   id: string
   nama: string
+  no_hp: string | null
   room_id: string | null
   status: StatusPenghuni
 }
 interface BarisTagihan {
   id: string | null
   tenant_id: string | null
+  periode?: string | null
   jumlah: number | null
   dibayar: number | null
   sisa: number | null
@@ -93,11 +95,11 @@ export async function ambilDasbor(userId: string): Promise<DataDasbor | null> {
 
   const [kamarRes, penghuniRes, telat, tagihanBulanIni, pembayaran, kontrakRes, perbaikanRes] = await Promise.all([
     supabase.from('rooms').select('id, kode, status').eq('kampung_id', kos.id),
-    supabase.from('tenants').select('id, nama, room_id, status').eq('kampung_id', kos.id),
+    supabase.from('tenants').select('id, nama, no_hp, room_id, status').eq('kampung_id', kos.id),
     semuaHalaman<BarisTagihan>((dari, sampai) =>
       supabase
         .from('v_tagihan')
-        .select('id, tenant_id, jumlah, dibayar, sisa, jatuh_tempo')
+        .select('id, tenant_id, periode, jumlah, dibayar, sisa, jatuh_tempo')
         .eq('kampung_id', kos.id)
         .eq('telat', true)
         .order('jatuh_tempo', { ascending: true })
@@ -150,8 +152,11 @@ export async function ambilDasbor(userId: string): Promise<DataDasbor | null> {
   const penghuni = (penghuniRes.data ?? []) as BarisPenghuni[]
 
   const kodeKamar = new Map<string, string>(kamar.map((k) => [k.id, k.kode]))
-  const dataPenghuni = new Map<string, { nama: string; kode: string | null }>(
-    penghuni.map((p) => [p.id, { nama: p.nama, kode: p.room_id ? (kodeKamar.get(p.room_id) ?? null) : null }]),
+  const dataPenghuni = new Map<string, { nama: string; hp: string | null; kode: string | null }>(
+    penghuni.map((p) => [
+      p.id,
+      { nama: p.nama, hp: p.no_hp, kode: p.room_id ? (kodeKamar.get(p.room_id) ?? null) : null },
+    ]),
   )
 
   const tunggakanTotal = telat.reduce((jumlah, t) => jumlah + (t.sisa ?? 0), 0)
@@ -163,7 +168,9 @@ export async function ambilDasbor(userId: string): Promise<DataDasbor | null> {
     daftarTelat.push({
       id: t.id,
       namaPenghuni: p?.nama ?? 'Penghuni',
+      noHp: p?.hp ?? null,
       kodeKamar: p?.kode ?? null,
+      periode: (t.periode ?? t.jatuh_tempo).slice(0, 7),
       sisa: t.sisa ?? 0,
       jatuhTempo: t.jatuh_tempo,
       hariTelat: Math.max(0, selisihHari(t.jatuh_tempo, hariIni)),

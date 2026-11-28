@@ -19,7 +19,11 @@ export interface TitikTren {
 export interface BarisTelat {
   id: string
   namaPenghuni: string
+  /** Nomor HP penghuni apa adanya dari database (bisa kosong atau tidak valid). */
+  noHp: string | null
   kodeKamar: string | null
+  /** Periode tagihan, YYYY-MM. */
+  periode: string
   sisa: number
   /** YYYY-MM-DD */
   jatuhTempo: string

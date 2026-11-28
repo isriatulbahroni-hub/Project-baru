@@ -32,6 +32,8 @@
 .dasbor-daftar__nilai small { font-weight: 400; }
 .dasbor-daftar__nilai--awas { color: #b91c1c; }
 
+.dasbor-wa { display: inline-block; margin-top: .25rem; padding: .3rem .6rem; border-radius: .4rem; background: #25d366; color: #fff; font-size: .75rem; font-weight: 600; text-decoration: none; }
+
 .dasbor-label { padding: .15rem .5rem; border-radius: 999px; font-size: .7rem; text-transform: capitalize; background: #f1f5f9; color: var(--abu); }
 .dasbor-label--tinggi { background: #fef2f2; color: #b91c1c; }
 .dasbor-label--sedang { background: #fffbeb; color: #92400e; }
