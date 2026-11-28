@@ -5,7 +5,6 @@ const menu = [
   { to: '/kos', label: 'Kos', ikon: '🛏️', end: false },
   { to: '/tagihan', label: 'Tagihan', ikon: '🧾', end: false },
   { to: '/notifikasi', label: 'Notifikasi', ikon: '🔔', end: false },
-  { to: '/game', label: 'Game', ikon: '🎮', end: false },
 ]
 
 export default function BottomNav() {
