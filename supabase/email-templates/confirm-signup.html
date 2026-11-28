@@ -3,77 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<title>Konfirmasi akun Kampung Master</title>
+<meta name="color-scheme" content="dark">
+<title>Aktifkan akun Kampung Master</title>
 </head>
-<body style="margin:0;padding:0;background:#070b16;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#070b16" style="background:#070b16;">
-<tr><td align="center" style="padding:32px 16px;">
+<body style="margin:0;padding:0;background:#05070f;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#05070f;">Satu ketukan lagi untuk membuka akun Kampung Master kamu.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#05070f" style="background:#05070f;background-image:radial-gradient(circle at 50% 0%,#1b2347 0%,#05070f 60%);">
+<tr><td align="center" style="padding:36px 14px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;">
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
-  <!-- Merek -->
-  <tr><td align="center" style="padding:0 0 22px;font-family:Georgia,'Times New Roman',serif;letter-spacing:6px;font-size:12px;color:#d4af37;text-transform:uppercase;">
-    &#9670;&nbsp;&nbsp;Kampung Master&nbsp;&nbsp;&#9670;
+<tr><td align="center" style="padding-bottom:26px;">
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+    <td align="center" style="width:54px;height:54px;border-radius:50%;background:#d4af37;background-image:linear-gradient(135deg,#fff1b8,#d4af37 50%,#8a6d1d);font-family:Georgia,serif;font-size:20px;font-weight:700;color:#1a1405;letter-spacing:1px;">KM</td>
+  </tr></table>
+  <div style="padding-top:14px;font-family:Georgia,'Times New Roman',serif;font-size:11px;letter-spacing:7px;color:#d4af37;text-transform:uppercase;">Kampung Master</div>
+</td></tr>
+
+<tr><td style="padding:2px;border-radius:26px;background:#d4af37;background-image:linear-gradient(160deg,#fff1b8,#8a6d1d 35%,#2a3556 60%,#d4af37);">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1124;border-radius:24px;">
+
+  <tr><td align="center" style="padding:46px 34px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:5px;color:#d4af37;text-transform:uppercase;">&#9670; Undangan Eksklusif &#9670;</td></tr>
+
+  <tr><td align="center" style="padding:18px 30px 0;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:42px;color:#fbf6e4;">Selamat datang,<br><span style="color:#f5d76e;">Juragan Kos</span></td></tr>
+
+  <tr><td align="center" style="padding:18px 40px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:25px;color:#a9b3d1;">Kerajaan kosmu menunggu. Aktifkan akun untuk mengelola penghuni, tagihan, dan level kos dalam satu tempat yang elegan.</td></tr>
+
+  <tr><td align="center" style="padding:34px 30px 8px;">
+    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:18px 46px;border-radius:999px;background:#d4af37;background-image:linear-gradient(135deg,#fff1b8,#d4af37 50%,#a98a2a);color:#1a1405;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;letter-spacing:3px;text-decoration:none;box-shadow:0 8px 28px rgba(212,175,55,.35);">AKTIFKAN AKUN</a>
   </td></tr>
 
-  <!-- Kartu -->
-  <tr><td style="background:#0f1629;border:1px solid #2a3556;border-radius:20px;overflow:hidden;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <!-- Garis emas atas -->
-      <tr><td height="4" style="height:4px;line-height:4px;font-size:0;background:#d4af37;background-image:linear-gradient(90deg,#8a6d1d,#f5e08a,#d4af37,#f5e08a,#8a6d1d);">&nbsp;</td></tr>
+  <tr><td align="center" style="padding:8px 30px 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#66719a;">Khusus untuk <span style="color:#a9b3d1;">{{ .Email }}</span></td></tr>
 
-      <tr><td align="center" style="padding:40px 32px 8px;">
-        <div style="width:64px;height:64px;line-height:64px;border-radius:50%;background:#16203a;border:1px solid #d4af37;color:#f5e08a;font-size:28px;font-family:Georgia,serif;text-align:center;margin:0 auto;">&#10022;</div>
-      </td></tr>
-
-      <tr><td align="center" style="padding:20px 32px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:36px;color:#f8f4e6;">
-        Selamat datang,<br>Juragan Kos
-      </td></tr>
-
-      <tr><td align="center" style="padding:14px 36px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#aab3cf;">
-        Satu langkah lagi. Aktifkan akunmu dan mulai kelola kos dengan cara yang lebih rapi, lebih cerdas, dan jauh lebih seru.
-      </td></tr>
-
-      <!-- Tombol -->
-      <tr><td align="center" style="padding:30px 32px 10px;">
-        <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 38px;border-radius:999px;background:#d4af37;background-image:linear-gradient(135deg,#f5e08a,#d4af37 55%,#a98a2a);color:#1a1405;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;text-decoration:none;">
-          AKTIFKAN AKUN
-        </a>
-      </td></tr>
-
-      <tr><td align="center" style="padding:6px 32px 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#6f7a9c;">
-        Tautan berlaku 24 jam &middot; untuk <span style="color:#aab3cf;">{{ .Email }}</span>
-      </td></tr>
-
-      <!-- Pembatas -->
-      <tr><td style="padding:30px 32px 0;"><div style="height:1px;background:#222c4a;"></div></td></tr>
-
-      <!-- Keunggulan -->
-      <tr><td style="padding:22px 32px 6px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#aab3cf;">
-          <tr>
-            <td width="33%" align="center" valign="top" style="padding:0 6px;"><div style="color:#f5e08a;font-size:18px;">&#9670;</div><strong style="color:#f8f4e6;">Tagihan</strong><br>otomatis &amp; tepat waktu</td>
-            <td width="33%" align="center" valign="top" style="padding:0 6px;"><div style="color:#f5e08a;font-size:18px;">&#9670;</div><strong style="color:#f8f4e6;">Penghuni</strong><br>kontrak &amp; check-in</td>
-            <td width="33%" align="center" valign="top" style="padding:0 6px;"><div style="color:#f5e08a;font-size:18px;">&#9670;</div><strong style="color:#f8f4e6;">Level Kos</strong><br>quest, XP &amp; badge</td>
-          </tr>
-        </table>
-      </td></tr>
-
-      <tr><td align="center" style="padding:22px 32px 34px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:19px;color:#6f7a9c;">
-        Tombol tidak berfungsi? Salin tautan ini ke peramban:<br>
-        <a href="{{ .ConfirmationURL }}" style="color:#d4af37;word-break:break-all;">{{ .ConfirmationURL }}</a>
-      </td></tr>
-    </table>
+  <tr><td style="padding:36px 34px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td height="1" style="height:1px;line-height:1px;font-size:0;background:#222c4d;">&nbsp;</td>
+      <td width="34" align="center" style="color:#d4af37;font-size:12px;">&#9670;</td>
+      <td height="1" style="height:1px;line-height:1px;font-size:0;background:#222c4d;">&nbsp;</td>
+    </tr></table>
   </td></tr>
 
-  <!-- Kaki -->
-  <tr><td align="center" style="padding:22px 16px 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:19px;color:#56607f;">
-    Kamu menerima email ini karena mendaftar di Kampung Master.<br>
-    Bukan kamu? Abaikan saja, akun tidak akan aktif.<br><br>
-    <span style="font-family:Georgia,serif;letter-spacing:3px;color:#d4af37;">KAMPUNG MASTER</span> &middot; Kelola kos dengan seru.
+  <tr><td style="padding:26px 22px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:19px;color:#a9b3d1;"><tr>
+      <td width="33%" align="center" valign="top" style="padding:0 6px;"><div style="font-family:Georgia,serif;font-size:24px;color:#f5d76e;">01</div><strong style="color:#fbf6e4;">Aktifkan</strong><br>akunmu</td>
+      <td width="33%" align="center" valign="top" style="padding:0 6px;"><div style="font-family:Georgia,serif;font-size:24px;color:#f5d76e;">02</div><strong style="color:#fbf6e4;">Bangun</strong><br>kos &amp; kamar</td>
+      <td width="33%" align="center" valign="top" style="padding:0 6px;"><div style="font-family:Georgia,serif;font-size:24px;color:#f5d76e;">03</div><strong style="color:#fbf6e4;">Naik level</strong><br>quest &amp; badge</td>
+    </tr></table>
   </td></tr>
+
+  <tr><td align="center" style="padding:30px 34px 38px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:18px;color:#66719a;">Tombol tidak berfungsi? Salin tautan ini ke peramban:<br><a href="{{ .ConfirmationURL }}" style="color:#d4af37;word-break:break-all;">{{ .ConfirmationURL }}</a></td></tr>
 </table>
+</td></tr>
 
+<tr><td align="center" style="padding:24px 16px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:18px;color:#4f5a7e;">Kamu menerima email ini karena mendaftar di Kampung Master.<br>Bukan kamu? Abaikan saja, akun tidak akan aktif.<br><br><span style="font-family:Georgia,serif;letter-spacing:4px;color:#d4af37;">KAMPUNG MASTER</span></td></tr>
+</table>
 </td></tr>
 </table>
 </body>
