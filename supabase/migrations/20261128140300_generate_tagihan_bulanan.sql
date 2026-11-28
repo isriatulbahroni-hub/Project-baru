@@ -1,13 +1,9 @@
--- USULAN untuk Claude 2 (pemilik supabase/): salin ke
--- supabase/migrations/<YYYYMMDDHHmmss>_generate_tagihan_bulanan.sql
---
--- Membuat tagihan bulanan untuk setiap kontrak aktif. Aman dijalankan berulang:
--- unique (lease_id, periode) + ON CONFLICT DO NOTHING.
--- Jatuh tempo = tanggal yang sama dengan tanggal mulai kontrak (dipotong ke akhir bulan
--- bila bulannya lebih pendek). Bulan pertama ditagih penuh (tanpa prorata).
---
--- SECURITY INVOKER: bila dipanggil pemilik lewat RPC, RLS membatasi ke kampung miliknya;
--- bila dijalankan pg_cron (postgres), semua kampung diproses.
+-- Membuat tagihan bulanan untuk setiap kontrak aktif. Aman dijalankan berulang
+-- (unique (lease_id, periode) + ON CONFLICT DO NOTHING).
+-- Jatuh tempo = tanggal yang sama dengan tanggal mulai kontrak (dipotong ke akhir bulan bila
+-- bulannya lebih pendek). Bulan pertama ditagih penuh (tanpa prorata).
+-- SECURITY INVOKER: dipanggil pemilik lewat RPC, RLS membatasi ke kampung miliknya;
+-- dijalankan pg_cron (postgres), semua kampung diproses.
 
 create or replace function public.generate_tagihan_bulanan(p_periode date default null)
 returns integer
@@ -40,6 +36,14 @@ $$;
 revoke all on function public.generate_tagihan_bulanan(date) from public, anon;
 grant execute on function public.generate_tagihan_bulanan(date) to authenticated;
 
--- Jadwal harian 00:05 WIB (17:05 UTC). Harian supaya kontrak baru di tengah bulan ikut tertagih.
--- Aktifkan ekstensi pg_cron lebih dulu (Dashboard Supabase > Database > Extensions).
--- select cron.schedule('tagihan-bulanan', '5 17 * * *', $$select public.generate_tagihan_bulanan()$$);
+-- Jadwal harian 00:05 WIB (17:05 UTC), hanya bila ekstensi pg_cron sudah aktif
+-- (Dashboard Supabase > Database > Extensions). Jika belum aktif, aktifkan lalu jalankan ulang blok ini.
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('tagihan-bulanan', '5 17 * * *', 'select public.generate_tagihan_bulanan()');
+  else
+    raise notice 'pg_cron belum aktif: jadwal tagihan-bulanan belum dibuat.';
+  end if;
+end
+$$;
