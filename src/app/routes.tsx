@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
-import { LoginPage, ProtectedRoute } from '../features/auth'
+import { AturUlangPage, LoginPage, ProtectedRoute } from '../features/auth'
 import AppLayout from './layout/AppLayout'
 import { BerandaPage, GamePage, KosPage, NotFoundPage, NotifikasiPage, TagihanPage } from './pages'
 
@@ -11,6 +11,7 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/atur-ulang" element={<AturUlangPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<BerandaPage />} />

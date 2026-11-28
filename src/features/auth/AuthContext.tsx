@@ -6,14 +6,21 @@ interface AuthState {
   session: Session | null
   user: User | null
   loading: boolean
+  /** true saat pengguna datang dari tautan "lupa kata sandi" dan harus membuat kata sandi baru. */
+  pemulihan: boolean
+  selesaiPemulihan: () => void
   signOut: () => Promise<void>
 }
+
+// Dibaca sekali saat modul dimuat, sebelum klien auth membersihkan hash URL.
+const AWAL_PEMULIHAN = typeof window !== 'undefined' && window.location.hash.includes('type=recovery')
 
 const AuthContext = createContext<AuthState | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [pemulihan, setPemulihan] = useState(AWAL_PEMULIHAN)
 
   useEffect(() => {
     let aktif = true
@@ -29,7 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (aktif) setLoading(false)
       })
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'PASSWORD_RECOVERY') setPemulihan(true)
       setSession(s)
       setLoading(false)
     })
@@ -44,11 +52,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       loading,
+      pemulihan,
+      selesaiPemulihan: () => setPemulihan(false),
       signOut: async () => {
         await supabase.auth.signOut()
       },
     }),
-    [session, loading],
+    [session, loading, pemulihan],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
