@@ -1,0 +1,52 @@
+.tg { display: grid; gap: .75rem; }
+.tg h1 { margin-bottom: 0; }
+.tg-info { color: var(--abu); font-size: .9rem; margin: .25rem 0; }
+.tg-kecil { color: var(--abu); font-size: .8rem; }
+.tg-penuh { width: 100%; }
+.btn--sekunder { background: #fff; color: var(--hijau-tua); border: 1px solid var(--hijau); }
+
+.tg-tabs { display: flex; border-bottom: 1px solid var(--garis); }
+.tg-tab { flex: 1; padding: .6rem; background: none; border: 0; border-bottom: 2px solid transparent; font-size: .95rem; color: var(--abu); cursor: pointer; }
+.tg-tab.is-aktif { color: var(--hijau-tua); border-bottom-color: var(--hijau); font-weight: 600; }
+
+.tg-chips { display: flex; gap: .4rem; flex-wrap: wrap; }
+.tg-chip { padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--garis); background: #fff; font-size: .875rem; cursor: pointer; }
+.tg-chip.is-aktif { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+
+.tg-baris { display: flex; align-items: end; gap: .5rem; }
+.tg-bulan { display: grid; gap: .25rem; font-size: .8rem; color: var(--abu); }
+.tg-bulan input, .tg-form input:not([type='radio']):not([type='file']) { padding: .6rem .7rem; font-size: 1rem; border: 1px solid var(--garis); border-radius: .5rem; font-family: inherit; }
+
+.tg-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.tg-kartu { border: 1px solid var(--garis); border-radius: .75rem; padding: .8rem; background: #fff; }
+.tg-kartu__atas { display: flex; justify-content: space-between; gap: .5rem; align-items: start; }
+.tg-rincian { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: .7rem 0 0; }
+.tg-rincian dt { font-size: .7rem; color: var(--abu); }
+.tg-rincian dd { margin: 0; font-size: .85rem; font-weight: 600; }
+.tg-aksi { display: flex; align-items: center; gap: .5rem; margin-top: .7rem; }
+
+.tg-lencana { padding: .15rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.tg-lencana--lunas { background: #dcfce7; color: #166534; }
+.tg-lencana--telat { background: #fee2e2; color: #b91c1c; }
+.tg-lencana--sebagian { background: #fef3c7; color: #92400e; }
+.tg-lencana--belum { background: #e5e7eb; color: #374151; }
+
+.tg-latar { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, .45); display: flex; align-items: flex-end; justify-content: center; }
+.tg-lembar { width: 100%; max-width: 32rem; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 1rem 1rem 0 0; padding: 1rem; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+.tg-lembar__kepala { display: flex; justify-content: space-between; align-items: start; gap: .5rem; margin-bottom: .5rem; }
+.tg-form { display: grid; gap: .7rem; }
+.tg-form label { display: grid; gap: .25rem; font-size: .875rem; }
+.tg-metode { border: 0; padding: 0; margin: 0; display: flex; gap: .5rem; }
+.tg-metode legend { font-size: .875rem; padding: 0; margin-bottom: .25rem; }
+.tg-opsi { flex: 1; display: flex !important; align-items: center; justify-content: center; gap: .4rem; padding: .6rem; border: 1px solid var(--garis); border-radius: .5rem; cursor: pointer; }
+.tg-opsi.is-aktif { border-color: var(--hijau); background: #f0fdf4; font-weight: 600; }
+.tg-sub { font-size: 1rem; margin: 1.2rem 0 .4rem; }
+.tg-riwayat { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.tg-riwayat li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .5rem 0; border-bottom: 1px solid var(--garis); }
+
+.tg-stepper { display: flex; justify-content: space-between; align-items: center; }
+.tg-laporan { display: grid; gap: .6rem; }
+.tg-angka { font-size: 1.5rem; font-weight: 700; margin: .2rem 0; }
+.tg-angka--merah { color: #b91c1c; }
+.tg-bar { height: .5rem; background: var(--garis); border-radius: 999px; overflow: hidden; margin: .4rem 0; }
+.tg-bar__isi { height: 100%; background: var(--hijau); }
