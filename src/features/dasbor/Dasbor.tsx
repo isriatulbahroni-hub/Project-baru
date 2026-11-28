@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { formatRupiah } from '../../lib/format'
 import { formatSingkat, persen } from './hitung'
 import { useDasbor } from './hooks'
+import { tautanPengingat } from './pesan'
 import { namaBulan, tglPendek } from './tanggal'
 import type { DataDasbor } from './tipe'
 import './dasbor.css'
@@ -111,17 +112,29 @@ export default function Dasbor() {
               Tagihan telat <Link to="/tagihan">Lihat semua</Link>
             </h3>
             <ul className="dasbor-daftar">
-              {data.telat.map((t) => (
-                <li key={t.id}>
-                  <span>
-                    <strong>{t.namaPenghuni}</strong>
-                    <small>
-                      {labelKamar(t.kodeKamar)}, telat {t.hariTelat} hari
-                    </small>
-                  </span>
-                  <span className="dasbor-daftar__nilai dasbor-daftar__nilai--awas">{formatRupiah(t.sisa)}</span>
-                </li>
-              ))}
+              {data.telat.map((t) => {
+                const tautanWa = tautanPengingat(t, data.namaKos)
+                return (
+                  <li key={t.id}>
+                    <span>
+                      <strong>{t.namaPenghuni}</strong>
+                      <small>
+                        {labelKamar(t.kodeKamar)}, telat {t.hariTelat} hari
+                      </small>
+                    </span>
+                    <span className="dasbor-daftar__nilai dasbor-daftar__nilai--awas">
+                      {formatRupiah(t.sisa)}
+                      {tautanWa ? (
+                        <a className="dasbor-wa" href={tautanWa} target="_blank" rel="noopener noreferrer">
+                          Ingatkan via WA
+                        </a>
+                      ) : (
+                        <small>Nomor HP belum ada</small>
+                      )}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
             {sisaTelat > 0 ? <p className="dasbor-info">dan {sisaTelat} tagihan telat lainnya</p> : null}
           </div>
