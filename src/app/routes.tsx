@@ -1,7 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
 import { AturUlangPage, LoginPage, ProtectedRoute } from '../features/auth'
-import { DuniaPage } from '../features/dunia'
-import { GamePage } from '../features/game'
 import { KosPage } from '../features/kos'
 import { NotifikasiPage } from '../features/notifikasi'
 import { TagihanPage } from '../features/tagihan'
@@ -20,8 +18,6 @@ export default function AppRoutes() {
           <Route path="kos" element={<KosPage />} />
           <Route path="tagihan" element={<TagihanPage />} />
           <Route path="notifikasi" element={<NotifikasiPage />} />
-          <Route path="game" element={<GamePage />} />
-          <Route path="dunia" element={<DuniaPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

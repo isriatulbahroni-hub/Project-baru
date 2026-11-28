@@ -468,54 +468,6 @@ export type Database = {
           }
         ]
       }
-      xp_events: {
-        Row: {
-          id: string
-          kampung_id: string
-          profile_id: string
-          sumber: string
-          poin: number
-          keterangan: string | null
-          ref_id: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          kampung_id: string
-          profile_id: string
-          sumber: string
-          poin: number
-          keterangan?: string | null
-          ref_id?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          kampung_id?: string
-          profile_id?: string
-          sumber?: string
-          poin?: number
-          keterangan?: string | null
-          ref_id?: string | null
-          created_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "xp_events_kampung_id_fkey"
-            columns: ["kampung_id"]
-            isOneToOne: false
-            referencedRelation: "kampung"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "xp_events_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          }
-        ]
-      }
     }
     Views: {
       v_tagihan: {
@@ -577,7 +529,6 @@ export type Invoice = Tables<"invoices">
 export type Payment = Tables<"payments">
 export type MaintenanceRequest = Tables<"maintenance_requests">
 export type Announcement = Tables<"announcements">
-export type XpEvent = Tables<"xp_events">
 export type Tagihan = PublicSchema["Views"]["v_tagihan"]["Row"]
 
 export type KampungType = Enums<"kampung_type">
