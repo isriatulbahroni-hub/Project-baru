@@ -1,0 +1,64 @@
+import { useState } from 'react'
+import DaftarTagihan from './DaftarTagihan'
+import PanelLaporan from './PanelLaporan'
+import { useKampung } from './useKampung'
+import './tagihan.css'
+
+type Tab = 'daftar' | 'laporan'
+
+export default function TagihanPage() {
+  const { kampung, loading, error } = useKampung()
+  const [tab, setTab] = useState<Tab>('daftar')
+
+  if (loading) return <p className="tg-info">Memuat…</p>
+  if (error) {
+    return (
+      <p className="alert alert--error" role="alert">
+        {error}
+      </p>
+    )
+  }
+  if (!kampung) {
+    return (
+      <section className="tg">
+        <h1>Tagihan</h1>
+        <p className="alert alert--info">Belum ada kos yang terhubung dengan akunmu.</p>
+      </section>
+    )
+  }
+
+  return (
+    <section className="tg">
+      <h1>Tagihan</h1>
+
+      {kampung.pemilik && (
+        <div className="tg-tabs" role="tablist" aria-label="Bagian tagihan">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'daftar'}
+            className={tab === 'daftar' ? 'tg-tab is-aktif' : 'tg-tab'}
+            onClick={() => setTab('daftar')}
+          >
+            Daftar
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'laporan'}
+            className={tab === 'laporan' ? 'tg-tab is-aktif' : 'tg-tab'}
+            onClick={() => setTab('laporan')}
+          >
+            Laporan
+          </button>
+        </div>
+      )}
+
+      {tab === 'laporan' && kampung.pemilik ? (
+        <PanelLaporan kampungId={kampung.id} />
+      ) : (
+        <DaftarTagihan kampungId={kampung.id} pemilik={kampung.pemilik} />
+      )}
+    </section>
+  )
+}
