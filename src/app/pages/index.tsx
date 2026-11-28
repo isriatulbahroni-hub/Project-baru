@@ -1,11 +1,18 @@
 import { Link } from 'react-router-dom'
-import Placeholder from './Placeholder'
+import { LevelKos } from '../../features/game'
 
-export const BerandaPage = () => <Placeholder judul="Beranda" catatan="Ringkasan kampung kamu akan tampil di sini." />
-export const KosPage = () => <Placeholder judul="Kos" />
-export const TagihanPage = () => <Placeholder judul="Tagihan" />
-export const NotifikasiPage = () => <Placeholder judul="Notifikasi" />
-export const GamePage = () => <Placeholder judul="Game" />
+/** Beranda: ringkasan kampung. Kartu level hanya tampil untuk pemilik kos. */
+export const BerandaPage = () => (
+  <section>
+    <h1>Beranda</h1>
+    <LevelKos />
+    <p className="placeholder">
+      Kelola kamar dan penghuni di <Link to="/kos">Kos</Link>, pantau pembayaran di{' '}
+      <Link to="/tagihan">Tagihan</Link>.
+    </p>
+  </section>
+)
+
 export const NotFoundPage = () => (
   <section className="placeholder">
     <h1>Halaman tidak ditemukan</h1>

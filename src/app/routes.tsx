@@ -1,12 +1,13 @@
 import { Route, Routes } from 'react-router-dom'
 import { AturUlangPage, LoginPage, ProtectedRoute } from '../features/auth'
+import { GamePage } from '../features/game'
+import { KosPage } from '../features/kos'
+import { NotifikasiPage } from '../features/notifikasi'
+import { TagihanPage } from '../features/tagihan'
 import AppLayout from './layout/AppLayout'
-import { BerandaPage, GamePage, KosPage, NotFoundPage, NotifikasiPage, TagihanPage } from './pages'
+import { BerandaPage, NotFoundPage } from './pages'
 
-/**
- * Halaman fitur saat ini placeholder di src/app/pages.
- * Pemilik fitur (Claude 3-6) mengganti elemen route ke komponen di folder fiturnya.
- */
+/** Rute aplikasi. Halaman tiap fitur diimpor dari pintu masuk publik (index.ts) foldernya. */
 export default function AppRoutes() {
   return (
     <Routes>
