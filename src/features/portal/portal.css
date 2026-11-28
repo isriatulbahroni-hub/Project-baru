@@ -1,0 +1,32 @@
+.portal { display: grid; gap: 1rem; margin: 1rem 0; }
+.portal-info { margin: 0; color: var(--abu); font-size: .875rem; }
+.portal-sapa { display: grid; gap: .1rem; }
+.portal-sapa span { color: var(--abu); font-size: .875rem; }
+
+.portal-tagihan { display: grid; gap: .2rem; padding: 1rem; border: 1px solid var(--garis); border-radius: .75rem; background: #fff; }
+.portal-tagihan__judul { font-size: .75rem; color: var(--abu); }
+.portal-tagihan__nilai { font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+.portal-tagihan__catatan { font-size: .8rem; color: var(--abu); }
+.portal-tagihan--baik .portal-tagihan__nilai { color: var(--hijau-tua); }
+.portal-tagihan--awas { border-color: #fecaca; background: #fef2f2; }
+.portal-tagihan--awas .portal-tagihan__nilai { color: #b91c1c; }
+.portal-tautan { margin-top: .4rem; color: var(--hijau-tua); font-size: .875rem; font-weight: 600; }
+
+.portal-blok { display: grid; gap: .5rem; padding: .9rem; border: 1px solid var(--garis); border-radius: .75rem; background: #fff; }
+.portal-judul { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: 1rem; }
+.portal-judul a { font-size: .75rem; font-weight: 400; color: var(--hijau-tua); }
+
+.portal-daftar { list-style: none; margin: 0; padding: 0; display: grid; }
+.portal-daftar li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--garis); font-size: .875rem; }
+.portal-daftar li:first-child { border-top: 0; }
+.portal-daftar li > span { display: grid; min-width: 0; }
+.portal-daftar small { color: var(--abu); font-size: .75rem; }
+.portal-daftar__nilai { text-align: right; font-weight: 600; white-space: nowrap; }
+.portal-daftar__nilai small { font-weight: 400; }
+.portal-ringkas { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.portal-label { padding: .15rem .5rem; border-radius: 999px; font-size: .7rem; background: #f1f5f9; color: var(--abu); white-space: nowrap; }
+.portal-label--baru { background: #eff6ff; color: #1d4ed8; }
+.portal-label--diproses { background: #fffbeb; color: #92400e; }
+.portal-label--selesai { background: #f0fdf4; color: var(--hijau-tua); }
+.portal-label--ditolak { background: #fef2f2; color: #b91c1c; }
