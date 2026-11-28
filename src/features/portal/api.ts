@@ -146,6 +146,7 @@ export async function ambilPortal(userId: string): Promise<DataPortal | null> {
   }))
 
   return {
+    kampungId: penghuni.kampung_id,
     namaPenghuni: penghuni.nama,
     namaKos: (kosRes.data?.nama as string | undefined) ?? 'Kos',
     kodeKamar: kamar?.kode ?? null,

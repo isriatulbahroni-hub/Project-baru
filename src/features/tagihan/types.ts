@@ -2,8 +2,8 @@ import type { MetodeBayar, Payment, StatusTagihan } from '../../lib/types'
 
 export type FilterTagihan = 'semua' | 'belum' | 'telat' | 'lunas'
 
-/** Metode yang bisa dicatat manual oleh pemilik. */
-export type MetodeManual = Extract<MetodeBayar, 'tunai' | 'transfer'>
+/** Metode yang bisa dicatat manual oleh pemilik: tunai, transfer bank, QRIS. */
+export type MetodeManual = Extract<MetodeBayar, 'tunai' | 'transfer' | 'qris'>
 
 /** Data tagihan minimal (dari view v_tagihan). Nominal dalam rupiah bulat. */
 export interface TagihanDasar {
@@ -57,6 +57,7 @@ export interface LaporanBulanan {
   pemasukan: number
   pemasukanTunai: number
   pemasukanTransfer: number
+  pemasukanQris: number
   pemasukanLain: number
   jumlahPembayaran: number
   /** Tagihan dengan periode bulan ini. */

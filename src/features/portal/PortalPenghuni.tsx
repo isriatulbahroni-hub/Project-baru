@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { formatRupiah } from '../../lib/format'
 import { namaBulan, tglDariWaktu, tglPendek } from '../../lib/tanggal'
 import type { StatusPerawatan, StatusTagihan } from '../../lib/types'
+import { CaraBayar } from '../infobayar'
 import { usePortal } from './hooks'
 import type { TagihanSaya } from './tipe'
 import './portal.css'
@@ -36,6 +37,9 @@ export default function PortalPenghuni() {
 
   const berikutnya = data.tagihanBerikutnya
   const telat = berikutnya?.telat ?? false
+  const pesanKonfirmasi = berikutnya
+    ? `Halo, saya ${data.namaPenghuni}${data.kodeKamar ? ` (kamar ${data.kodeKamar})` : ''}. Saya sudah membayar tagihan kos ${namaBulan(berikutnya.periode)}. Berikut bukti pembayarannya.`
+    : undefined
 
   return (
     <section className="portal" aria-label="Beranda penghuni">
@@ -69,6 +73,8 @@ export default function PortalPenghuni() {
           Lihat semua tagihan
         </Link>
       </div>
+
+      {berikutnya ? <CaraBayar kampungId={data.kampungId} pesanKonfirmasi={pesanKonfirmasi} /> : null}
 
       {data.kontrakSelesai && data.sisaHariKontrak !== null ? (
         <div className="portal-blok">
