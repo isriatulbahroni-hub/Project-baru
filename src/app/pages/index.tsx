@@ -6,6 +6,11 @@ export const BerandaPage = () => (
   <section>
     <h1>Beranda</h1>
     <LevelKos />
+    <p>
+      <Link to="/dunia" className="tautan-dunia">
+        🌍 Masuk ke Dunia
+      </Link>
+    </p>
     <p className="placeholder">
       Kelola kamar dan penghuni di <Link to="/kos">Kos</Link>, pantau pembayaran di{' '}
       <Link to="/tagihan">Tagihan</Link>.
