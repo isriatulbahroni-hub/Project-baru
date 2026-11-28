@@ -47,8 +47,12 @@
 
 /* Daftar */
 .kos-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.kos-daftar--rapat { gap: .35rem; margin: .5rem 0; }
 .kos-baris { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .75rem; background: #fff; border: 1px solid var(--garis); border-radius: .6rem; text-align: left; font: inherit; color: var(--teks); cursor: pointer; }
 .kos-baris__utama { display: flex; flex-direction: column; min-width: 0; }
+.kos-riwayat { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .4rem 0; border-top: 1px solid var(--garis); font-size: .9rem; }
+.kos-riwayat:first-child { border-top: 0; }
+.kos-riwayat > span:first-child { display: flex; flex-direction: column; min-width: 0; }
 .kos-cari { width: 100%; padding: .65rem .8rem; font-size: 1rem; border: 1px solid var(--garis); border-radius: .5rem; margin-bottom: .6rem; }
 
 .kos-lencana { flex: none; padding: .15rem .55rem; font-size: .72rem; border-radius: 999px; font-weight: 600; }
