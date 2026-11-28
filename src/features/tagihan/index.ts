@@ -1,4 +1,5 @@
 export { default as TagihanPage } from './TagihanPage'
+export { default as TagihanPenghuni } from './TagihanPenghuni'
 export { hitungLaporan } from './laporan'
 export { ambilGateway, daftarkanGateway, daftarNamaGateway } from './gateway-registry'
 export type {
