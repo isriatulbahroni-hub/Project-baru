@@ -27,7 +27,9 @@ export function suasanaPenghuni(tagihan: TagihanGame[]): { suasana: Suasana; ala
 }
 
 function bangunKarakter(data: DataGame): KarakterItem[] {
-  const kodeKamar = new Map(data.kamar.map((k) => [k.id, k.kode]))
+  const kodeKamar = new Map<string, string>()
+  for (const k of data.kamar) kodeKamar.set(k.id, k.kode)
+
   const tagihanPenghuni = new Map<string, TagihanGame[]>()
   for (const t of data.tagihan) {
     const daftar = tagihanPenghuni.get(t.tenantId) ?? []
@@ -59,8 +61,9 @@ function bangunQuest(data: DataGame, hariIni: string): Quest[] {
 
   const terbuka = data.perawatan.filter((p) => p.status === 'baru' || p.status === 'diproses').length
   const perbaikanSelesaiSejak = (dari: string) =>
-    data.perawatan.filter((p) => p.status === 'selesai' && p.selesaiPada !== null && tanggalWIB(p.selesaiPada) >= dari)
-      .length
+    data.perawatan.filter(
+      (p) => p.status === 'selesai' && p.selesaiPada !== null && tanggalWIB(p.selesaiPada) >= dari,
+    ).length
 
   const kamarAktif = data.kamar.filter((k) => k.status !== 'perawatan')
   const terisi = kamarAktif.filter((k) => k.status === 'terisi').length
