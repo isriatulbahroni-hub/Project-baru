@@ -6,8 +6,9 @@ interface AuthState {
   session: Session | null
   user: User | null
   loading: boolean
-  /** true saat pengguna datang dari tautan "lupa kata sandi" dan harus membuat kata sandi baru. */
+  /** true saat pengguna datang dari kode/tautan "lupa kata sandi" dan harus membuat kata sandi baru. */
   pemulihan: boolean
+  mulaiPemulihan: () => void
   selesaiPemulihan: () => void
   signOut: () => Promise<void>
 }
@@ -53,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       loading,
       pemulihan,
+      mulaiPemulihan: () => setPemulihan(true),
       selesaiPemulihan: () => setPemulihan(false),
       signOut: async () => {
         await supabase.auth.signOut()
