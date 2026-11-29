@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../../features/auth'
+import LogoKos from '../../lib/LogoKos'
 import BottomNav from './BottomNav'
 
 export default function AppLayout() {
@@ -13,7 +14,10 @@ export default function AppLayout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <strong>Kampung Master</strong>
+        <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+          <LogoKos ukuran={28} />
+          Kos Kosan
+        </strong>
         <button type="button" className="btn btn--link" onClick={keluar} title={user?.email ?? ''}>
           Keluar
         </button>
