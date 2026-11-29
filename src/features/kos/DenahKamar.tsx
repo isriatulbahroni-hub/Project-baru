@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatRupiah } from '../../lib/format'
+import { formatRupiah, formatTanggal } from '../../lib/format'
 import type { Lease, Room, StatusKamar, Tenant } from '../../lib/types'
 import type { SheetState } from './tipe'
 import { LABEL_STATUS_KAMAR, petaKontrakAktif } from './util'
@@ -13,7 +13,27 @@ interface Props {
 
 type Filter = StatusKamar | 'semua'
 
-/** Denah: grid kartu kamar berwarna per status, dikelompokkan per lantai. Ketuk kartu untuk detail. */
+/** Kontrak dianggap hampir habis bila sisa hari kurang dari atau sama dengan ini. */
+const AMBANG_HAMPIR_HABIS = 30
+
+/** Selisih hari dari hari ini ke tanggal selesai (YYYY-MM-DD). Negatif bila sudah lewat; null bila kontrak tanpa tanggal selesai. */
+function sisaHari(selesai: string | null): number | null {
+  if (!selesai) return null
+  const [t, b, h] = selesai.split('-').map(Number)
+  if (!t || !b || !h) return null
+  const akhir = Date.UTC(t, b - 1, h)
+  const sekarang = new Date()
+  const hariIni = Date.UTC(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate())
+  return Math.round((akhir - hariIni) / 86_400_000)
+}
+
+function teksPeringatan(selesai: string, sisa: number): string {
+  if (sisa < 0) return 'Kontrak sudah lewat'
+  if (sisa === 0) return 'Berakhir hari ini'
+  return `Berakhir ${formatTanggal(selesai, { day: 'numeric', month: 'short', timeZone: 'UTC' })}`
+}
+
+/** Denah: grid kartu kamar dikelompokkan per lantai. Status ditandai garis warna dan lencana; kontrak yang hampir habis diberi penanda kuning. */
 export default function DenahKamar({ kamar, penghuni, kontrak, onBuka }: Props) {
   const [filter, setFilter] = useState<Filter>('semua')
 
@@ -40,6 +60,14 @@ export default function DenahKamar({ kamar, penghuni, kontrak, onBuka }: Props) 
     return p?.nama ?? null
   }
 
+  function peringatanKontrak(k: Room): string | null {
+    if (k.status !== 'terisi') return null
+    const selesai = aktifPerKamar.get(k.id)?.tanggal_selesai ?? null
+    const sisa = sisaHari(selesai)
+    if (selesai === null || sisa === null || sisa > AMBANG_HAMPIR_HABIS) return null
+    return teksPeringatan(selesai, sisa)
+  }
+
   if (kamar.length === 0) {
     return (
       <div className="kos-kosong">
@@ -58,7 +86,7 @@ export default function DenahKamar({ kamar, penghuni, kontrak, onBuka }: Props) 
 
   return (
     <div>
-      <div className="kos-chip-baris" role="group" aria-label="Saring status kamar">
+      <div className="kos-chip-baris gulung-x" role="group" aria-label="Saring status kamar">
         {pilihanFilter.map((p) => (
           <button
             type="button"
@@ -78,20 +106,27 @@ export default function DenahKamar({ kamar, penghuni, kontrak, onBuka }: Props) 
         <section key={lantai ?? 'tanpa-lantai'} className="kos-lantai">
           <h3>{lantai === null ? 'Tanpa lantai' : `Lantai ${lantai}`}</h3>
           <div className="kos-grid">
-            {daftar.map((k) => (
-              <button
-                type="button"
-                key={k.id}
-                className={`kos-kartu kos-kartu--${k.status}`}
-                onClick={() => onBuka({ jenis: 'detailKamar', roomId: k.id })}
-              >
-                <span className="kos-kartu__kode">{k.kode}</span>
-                <span className="kos-kartu__info">
-                  {k.status === 'terisi' ? (namaPenghuni(k) ?? 'Terisi') : LABEL_STATUS_KAMAR[k.status]}
-                </span>
-                <span className="kos-kartu__harga">{formatRupiah(k.harga_bulanan)}</span>
-              </button>
-            ))}
+            {daftar.map((k) => {
+              const peringatan = peringatanKontrak(k)
+              return (
+                <button
+                  type="button"
+                  key={k.id}
+                  className={`kos-kartu kos-kartu--${k.status}`}
+                  onClick={() => onBuka({ jenis: 'detailKamar', roomId: k.id })}
+                >
+                  <span className="kos-kartu__atas">
+                    <span className="kos-kartu__kode">{k.kode}</span>
+                    <span className={`kos-lencana kos-lencana--${k.status}`}>{LABEL_STATUS_KAMAR[k.status]}</span>
+                  </span>
+                  <span className="kos-kartu__info">
+                    {k.status === 'terisi' ? (namaPenghuni(k) ?? 'Terisi') : LABEL_STATUS_KAMAR[k.status]}
+                  </span>
+                  <span className="kos-kartu__harga">{formatRupiah(k.harga_bulanan).replace(/ /g, '\u00A0')}</span>
+                  {peringatan ? <span className="kos-kartu__peringatan">{peringatan}</span> : null}
+                </button>
+              )
+            })}
           </div>
         </section>
       ))}
