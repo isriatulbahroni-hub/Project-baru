@@ -1,16 +1,34 @@
-.dasbor { display: grid; gap: 1rem; margin: 1rem 0; }
+.dasbor { display: grid; gap: .9rem; margin: .75rem 0 1rem; }
 .dasbor-info { margin: 0; color: var(--abu); font-size: .875rem; }
 
-.dasbor-kartu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.dasbor-kartu { display: grid; gap: .15rem; align-content: start; padding: .8rem; border: 1px solid var(--garis); border-radius: .75rem; background: #fff; min-width: 0; }
-.dasbor-kartu__judul { font-size: .75rem; color: var(--abu); }
-.dasbor-kartu__nilai { font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
-.dasbor-kartu__catatan { font-size: .75rem; color: var(--abu); }
-.dasbor-kartu--baik .dasbor-kartu__nilai { color: var(--hijau-tua); }
-.dasbor-kartu--awas { border-color: #fecaca; background: #fef2f2; }
-.dasbor-kartu--awas .dasbor-kartu__nilai { color: #b91c1c; }
+/* Kartu utama: satu-satunya elemen yang dibuat menonjol. Nominal tidak boleh patah di antara "Rp" dan angka. */
+.dasbor-hero { display: grid; gap: .3rem; padding: 1rem; border-radius: 1rem; background: var(--hijau-muda); }
+.dasbor-hero__judul { font-size: .8rem; font-weight: 600; color: var(--hijau-tua); }
+.dasbor-hero__nilai { font-size: clamp(1.5rem, 7vw, 2rem); line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; color: #14532d; }
+.dasbor-hero__bar { height: .4rem; margin-top: .35rem; border-radius: 999px; background: #bbf7d0; overflow: hidden; }
+.dasbor-hero__bar > div { height: 100%; border-radius: inherit; background: var(--hijau); }
+.dasbor-hero__catatan { font-size: .78rem; color: #3f6b4f; }
 
-.dasbor-blok { display: grid; gap: .6rem; padding: .9rem; border: 1px solid var(--garis); border-radius: .75rem; background: #fff; }
+.dasbor-petak-baris { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.dasbor-petak { display: grid; gap: .1rem; align-content: start; min-width: 0; padding: .75rem .85rem; border-radius: .85rem; background: var(--permukaan); }
+.dasbor-petak__judul { font-size: .75rem; color: var(--abu); }
+.dasbor-petak__nilai { font-size: 1.3rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dasbor-petak__catatan { font-size: .75rem; color: var(--abu); }
+
+/* Ringkasan berbentuk baris: data yang belum tersedia tidak lagi memakan satu kartu penuh. */
+.dasbor-ringkas { list-style: none; margin: 0; padding: 0 .85rem; border-radius: .85rem; background: var(--permukaan); }
+.dasbor-baris { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--garis); }
+.dasbor-baris:first-child { border-top: 0; }
+.dasbor-baris__teks { display: grid; gap: .1rem; min-width: 0; }
+.dasbor-baris__judul { font-size: .85rem; font-weight: 600; }
+.dasbor-baris small { font-size: .75rem; color: var(--abu); }
+.dasbor-baris__nilai { font-size: .95rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dasbor-baris__nilai--redup { font-weight: 500; color: var(--abu); }
+.dasbor-baris--baik .dasbor-baris__nilai { color: var(--hijau-tua); }
+.dasbor-baris--awas .dasbor-baris__nilai { color: #b91c1c; }
+.dasbor-baris .dasbor-aksi { margin-top: 0; white-space: nowrap; background: #fff; }
+
+.dasbor-blok { display: grid; gap: .6rem; padding: .9rem; border-radius: .9rem; background: var(--permukaan); }
 .dasbor-judul { margin: 0; font-size: 1rem; }
 .dasbor-subjudul { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .85rem; }
 .dasbor-subjudul a { font-size: .75rem; font-weight: 400; color: var(--hijau-tua); }
@@ -19,7 +37,7 @@
 .dasbor-tren { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; align-items: end; }
 .dasbor-tren__kolom { display: grid; gap: .25rem; justify-items: center; min-width: 0; }
 .dasbor-tren__nilai { font-size: .65rem; color: var(--abu); white-space: nowrap; }
-.dasbor-tren__batang { width: 100%; max-width: 2.25rem; height: 5.5rem; display: flex; align-items: flex-end; background: #f1f5f9; border-radius: .35rem; overflow: hidden; }
+.dasbor-tren__batang { width: 100%; max-width: 2.25rem; height: 5.5rem; display: flex; align-items: flex-end; background: #e6ece9; border-radius: .35rem; overflow: hidden; }
 .dasbor-tren__isi { width: 100%; background: var(--hijau); border-radius: .35rem .35rem 0 0; }
 .dasbor-tren__label { font-size: .7rem; color: var(--abu); }
 
@@ -34,6 +52,6 @@
 
 .dasbor-wa { display: inline-block; margin-top: .25rem; padding: .3rem .6rem; border-radius: .4rem; background: #25d366; color: #fff; font-size: .75rem; font-weight: 600; text-decoration: none; }
 
-.dasbor-label { padding: .15rem .5rem; border-radius: 999px; font-size: .7rem; text-transform: capitalize; background: #f1f5f9; color: var(--abu); }
+.dasbor-label { padding: .15rem .5rem; border-radius: 999px; font-size: .7rem; text-transform: capitalize; background: #fff; color: var(--abu); }
 .dasbor-label--tinggi { background: #fef2f2; color: #b91c1c; }
 .dasbor-label--sedang { background: #fffbeb; color: #92400e; }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { formatRupiah } from '../../lib/format'
 import { IZIN_PERAN } from './akses'
@@ -11,41 +12,71 @@ import type { BarisAktivitas, Properti, RingkasanDasbor } from './tipe'
 import './dasbor.css'
 import './dasbor-aksi.css'
 
-interface PropsKartu {
+/** Rupiah dengan spasi tak-patah supaya "Rp" tidak terpisah dari angkanya saat teks turun baris. */
+function rp(nilai: number): string {
+  return formatRupiah(nilai).replace(/ /g, '\u00A0')
+}
+
+interface PropsPetak {
   judul: string
   nilai: string
   catatan?: string
-  nada?: 'baik' | 'awas'
-  lebar?: boolean
 }
 
-function Kartu({ judul, nilai, catatan, nada, lebar }: PropsKartu) {
+function Petak({ judul, nilai, catatan }: PropsPetak) {
   return (
-    <div className={`dasbor-kartu${nada ? ` dasbor-kartu--${nada}` : ''}${lebar ? ' dasbor-kartu--lebar' : ''}`}>
-      <span className="dasbor-kartu__judul">{judul}</span>
-      <strong className="dasbor-kartu__nilai">{nilai}</strong>
-      {catatan ? <span className="dasbor-kartu__catatan">{catatan}</span> : null}
+    <div className="dasbor-petak">
+      <span className="dasbor-petak__judul">{judul}</span>
+      <strong className="dasbor-petak__nilai">{nilai}</strong>
+      {catatan ? <span className="dasbor-petak__catatan">{catatan}</span> : null}
     </div>
+  )
+}
+
+interface PropsBaris {
+  judul: string
+  catatan?: string
+  nilai?: string
+  nada?: 'baik' | 'awas'
+  redup?: boolean
+  aksi?: ReactNode
+}
+
+function Baris({ judul, catatan, nilai, nada, redup, aksi }: PropsBaris) {
+  return (
+    <li className={`dasbor-baris${nada ? ` dasbor-baris--${nada}` : ''}`}>
+      <span className="dasbor-baris__teks">
+        <span className="dasbor-baris__judul">{judul}</span>
+        {catatan ? <small>{catatan}</small> : null}
+      </span>
+      {aksi ?? <strong className={`dasbor-baris__nilai${redup ? ' dasbor-baris__nilai--redup' : ''}`}>{nilai}</strong>}
+    </li>
   )
 }
 
 function TrenPemasukan({ tren }: { tren: RingkasanDasbor['tren'] }) {
   const puncak = Math.max(0, ...tren.map((t) => t.jumlah))
+  const bulanBerisi = tren.filter((t) => t.jumlah > 0).length
   return (
-    <div className="dasbor-tren" role="img" aria-label={`Pemasukan ${tren.length} bulan terakhir`}>
-      {tren.map((t) => {
-        const tinggi = t.jumlah > 0 && puncak > 0 ? Math.max(4, Math.round((t.jumlah / puncak) * 100)) : 0
-        return (
-          <div key={t.bulan} className="dasbor-tren__kolom" title={`${namaBulan(t.bulan)}: ${formatRupiah(t.jumlah)}`}>
-            <span className="dasbor-tren__nilai">{t.jumlah > 0 ? formatSingkat(t.jumlah) : '-'}</span>
-            <div className="dasbor-tren__batang">
-              <div className="dasbor-tren__isi" style={{ height: `${tinggi}%` }} />
+    <>
+      <div className="dasbor-tren" role="img" aria-label={`Pemasukan ${tren.length} bulan terakhir`}>
+        {tren.map((t) => {
+          const tinggi = t.jumlah > 0 && puncak > 0 ? Math.max(4, Math.round((t.jumlah / puncak) * 100)) : 0
+          return (
+            <div key={t.bulan} className="dasbor-tren__kolom" title={`${namaBulan(t.bulan)}: ${formatRupiah(t.jumlah)}`}>
+              <span className="dasbor-tren__nilai">{t.jumlah > 0 ? formatSingkat(t.jumlah) : '-'}</span>
+              <div className="dasbor-tren__batang">
+                <div className="dasbor-tren__isi" style={{ height: `${tinggi}%` }} />
+              </div>
+              <span className="dasbor-tren__label">{labelBulanPendek(t.bulan)}</span>
             </div>
-            <span className="dasbor-tren__label">{labelBulanPendek(t.bulan)}</span>
-          </div>
-        )
-      })}
-    </div>
+          )
+        })}
+      </div>
+      {bulanBerisi < 2 ? (
+        <p className="dasbor-info">Perbandingan antarbulan muncul setelah ada pemasukan di lebih dari satu bulan.</p>
+      ) : null}
+    </>
   )
 }
 
@@ -100,50 +131,80 @@ function IsiDasbor({ properti, kampungIds }: PropsIsi) {
     <>
       {izin.tindakan ? <TindakanCepat ringkasan={r} namaProperti={namaProperti} /> : null}
 
-      <div className="dasbor-kartu-grid">
-        <Kartu
+      {izin.keuangan ? (
+        <div className="dasbor-hero">
+          <span className="dasbor-hero__judul">Diterima {namaBulan(r.bulan)}</span>
+          <strong className="dasbor-hero__nilai">{rp(r.diterimaBulanIni)}</strong>
+          {r.ditagihBulanIni > 0 ? (
+            <>
+              <div
+                className="dasbor-hero__bar"
+                role="progressbar"
+                aria-label="Persentase diterima dari tagihan bulan ini"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={persenDiterima}
+              >
+                <div style={{ width: `${persenDiterima}%` }} />
+              </div>
+              <span className="dasbor-hero__catatan">
+                {persenDiterima}% dari {rp(r.ditagihBulanIni)}; belum diterima {rp(belumDiterima)}
+              </span>
+            </>
+          ) : (
+            <span className="dasbor-hero__catatan">Belum ada tagihan bulan ini</span>
+          )}
+        </div>
+      ) : null}
+
+      <div className="dasbor-petak-baris">
+        <Petak
           judul="Okupansi"
           nilai={`${kamar.okupansiPersen}%`}
           catatan={`${kamar.terisi} terisi, ${kamar.kosong} kosong${kamar.dipesan > 0 ? `, ${kamar.dipesan} dipesan` : ''}`}
         />
-        <Kartu judul="Penghuni aktif" nilai={String(r.penghuniAktif)} catatan={`${kamar.total} kamar`} />
-        {izin.keuangan ? (
-          <Kartu
-            judul={`Diterima ${namaBulan(r.bulan)}`}
-            nilai={formatRupiah(r.diterimaBulanIni)}
-            catatan={
-              r.ditagihBulanIni > 0
-                ? `${persenDiterima}% dari ${formatRupiah(r.ditagihBulanIni)}; belum diterima ${formatRupiah(belumDiterima)}`
-                : 'Belum ada tagihan bulan ini'
-            }
-          />
-        ) : null}
-        <Kartu
+        <Petak judul="Penghuni aktif" nilai={String(r.penghuniAktif)} catatan={`${kamar.total} kamar`} />
+      </div>
+
+      <ul className="dasbor-ringkas" aria-label="Ringkasan">
+        <Baris
           judul="Tunggakan"
-          nilai={formatRupiah(r.tunggakanTotal)}
           catatan={r.jumlahTelat > 0 ? `${r.jumlahTelat} tagihan telat` : 'Tidak ada yang telat'}
+          nilai={rp(r.tunggakanTotal)}
           nada={r.jumlahTelat > 0 ? 'awas' : 'baik'}
         />
         {izin.keuangan ? (
-          <Kartu
-            judul="Laba bersih"
-            nilai={r.labaBersih == null ? '-' : formatRupiah(r.labaBersih)}
-            catatan={r.labaBersih == null ? 'Belum tersedia: menunggu data pengeluaran' : namaBulan(r.bulan)}
-          />
+          r.labaBersih == null ? (
+            <Baris
+              judul="Laba bersih"
+              catatan="Belum bisa dihitung. Catat pengeluaran untuk melihat laba."
+              nilai="Belum tersedia"
+              redup
+              aksi={
+                izin.tindakan ? (
+                  <Link className="dasbor-aksi" to="/tagihan?tab=keuangan">
+                    Catat pengeluaran
+                  </Link>
+                ) : undefined
+              }
+            />
+          ) : (
+            <Baris judul="Laba bersih" catatan={namaBulan(r.bulan)} nilai={rp(r.labaBersih)} />
+          )
         ) : null}
         {izin.keuangan ? (
-          <Kartu
+          <Baris
             judul={`Prediksi ${namaBulan(bulanDepan(r.bulan))}`}
-            nilai={prediksi ? formatRupiah(prediksi.nilai) : '-'}
             catatan={
               prediksi
                 ? `Rata-rata pemasukan ${prediksi.bulanDipakai.length} bulan lengkap terakhir (${prediksi.bulanDipakai.map(labelBulanPendek).join(', ')}). Perkiraan, bukan jaminan.`
-                : 'Belum cukup data: butuh pemasukan minimal 2 bulan lengkap'
+                : 'Butuh pemasukan minimal 2 bulan lengkap.'
             }
-            lebar
+            nilai={prediksi ? rp(prediksi.nilai) : 'Belum tersedia'}
+            redup={!prediksi}
           />
         ) : null}
-      </div>
+      </ul>
 
       <PerluPerhatian ringkasan={r} izin={izin} namaProperti={namaProperti} />
 
