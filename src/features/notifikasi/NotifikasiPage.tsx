@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { ambilKonteks } from './api'
 import { useMuat } from './hooks'
@@ -8,6 +9,8 @@ import PerbaikanTab from './PerbaikanTab'
 import './notifikasi.css'
 
 type Tab = 'pengingat' | 'pengumuman' | 'perbaikan'
+
+const DAFTAR_SEMUA_TAB: Tab[] = ['pengingat', 'pengumuman', 'perbaikan']
 
 const LABEL_TAB: Record<Tab, string> = {
   pengingat: 'Pengingat',
@@ -19,11 +22,13 @@ export default function NotifikasiPage() {
   const { user } = useAuth()
   const userId = user?.id ?? ''
   const hasil = useMuat(() => ambilKonteks(userId).then((konteks) => ({ konteks })), userId)
-  const [pilihan, setPilihan] = useState<Tab | null>(null)
+  const [params] = useSearchParams()
+  // ?tab=... dipakai tautan dari dasbor; tab yang tidak dikenal diabaikan.
+  const [pilihan, setPilihan] = useState<Tab | null>(() => DAFTAR_SEMUA_TAB.find((t) => t === params.get('tab')) ?? null)
 
   const konteks = hasil.data?.konteks ?? null
   const pemilik = konteks?.peran === 'pemilik'
-  const tab: Tab = pilihan ?? (pemilik ? 'pengingat' : 'pengumuman')
+  const tab: Tab = pilihan && (pemilik || pilihan !== 'pengingat') ? pilihan : pemilik ? 'pengingat' : 'pengumuman'
   const daftarTab: Tab[] = pemilik ? ['pengingat', 'pengumuman', 'perbaikan'] : ['pengumuman', 'perbaikan']
 
   return (
