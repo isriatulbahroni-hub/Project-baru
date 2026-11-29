@@ -44,8 +44,9 @@ Tabel di bawah masih pembagian lama dan sedang diperbarui Claude 1 untuk 8 Claud
 
 Aturan: hanya ubah folder milikmu. Butuh perubahan di folder orang lain? Tulis di
 deskripsi PR atau minta pemiliknya. Pendaftaran route baru dilakukan di
-`src/app/routes.tsx` (milik Claude 1): ganti elemen placeholder dengan halaman
-dari fiturmu lewat PR kecil atau minta Claude 1.
+`src/app/routes.tsx` (milik Claude 1): impor halaman dari `index.ts` fiturmu lewat
+PR kecil atau minta Claude 1. Halaman fitur yang dipakai di halaman fitur lain
+(mis. `KirimBukti` di Beranda penghuni, `AntrianBukti` di Tagihan) juga diimpor lewat `index.ts`.
 
 ## Entitas
 
@@ -94,7 +95,7 @@ Gunakan helper di `src/lib/format.ts`, jangan format manual:
 - Satu branch per tugas, nama sesuai tugas (contoh `claude-1/fondasi`).
 - Commit kecil dengan pesan jelas (`feat(kos): ...`, `fix(auth): ...`, `chore: ...`).
 - Buka PR ke `main`. Deskripsi PR: apa yang jadi, apa yang belum, cara menjalankan.
-- CI (lint + build) harus hijau sebelum merge.
+- CI (lint + build) harus hijau sebelum merge. Jalankan juga `npm test` secara lokal.
 
 ## Menjalankan lokal
 
@@ -102,5 +103,29 @@ Gunakan helper di `src/lib/format.ts`, jangan format manual:
 cp .env.example .env   # isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY
 npm install
 npm run dev
-npm run lint && npm run build
+npm run lint && npm test && npm run build
 ```
+
+## Tes
+- Tes memakai `node --test` (tanpa dependensi tambahan), berkas di `tests/<fitur>/*.test.ts`.
+- Hanya modul **murni** (tanpa impor, atau hanya impor dengan ekstensi `.ts`) yang bisa diuji. Letakkan
+  hitungan di berkas murni seperti `src/features/kontrak/hitung.ts` dan `supabase/functions/_pembayaran/*.ts`.
+- Impor tes memakai ekstensi `.ts` penuh, mis. `../../src/features/bukti/util.ts`.
+- `tests/pembayaran/midtrans.test.ts` saat ini hanya placeholder dan gagal (mengimpor `./pembantu.ts` yang tidak ada).
+  CI belum menjalankan `npm test` karena itu; tambahkan langkahnya setelah tes tersebut ditulis ulang.
+
+## Hak akses (RLS)
+- Tabel inti keuangan (`invoices`, `payments`, `payment_info`, `reminder_logs`, `payment_proofs`) masih memakai
+  `is_kampung_owner`, jadi hanya pemilik yang bisa menulis.
+- Tabel yang lebih baru (perawatan dan lainnya) memakai `private.punya_akses(kampung, aksi)` dengan peran
+  pemilik, pengelola, staf, dan auditor (tabel `kampung_members`).
+- Memindahkan tabel keuangan ke `punya_akses('keuangan')` harus dilakukan sekaligus, termasuk RPC `setujui_bukti` dan
+  `tolak_bukti`, supaya pengelola bisa mencatat pembayaran dan menyetujui bukti secara konsisten.
+
+## Bukti transfer dan penghapusan file otomatis
+- Penghuni mengunggah foto ke bucket privat `bukti-bayar` (`<kampung_id>/<invoice_id>/<uuid>.jpg`), dicatat di `payment_proofs`.
+- Pemilik menyetujui lewat RPC `setujui_bukti` (mencatat pembayaran) atau menolak lewat `tolak_bukti`.
+  Setelah itu aplikasi **menghapus file lewat Storage API** lalu memanggil `tandai_file_bukti_dihapus`.
+  `DELETE` langsung pada `storage.objects` lewat SQL diblokir Supabase, jadi jangan dicoba.
+- Bila penghapusan gagal, `file_path` tetap terisi dan `bersihkanFileBukti` mengulangnya saat pemilik membuka halaman Tagihan.
+- Detail: `src/features/bukti/README.md`.

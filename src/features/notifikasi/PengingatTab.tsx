@@ -14,7 +14,7 @@ import {
   simpanTemplat,
   TEMPLAT_BAWAAN,
 } from './pengingat/templat'
-import { ambilRiwayat, catatPengingat, riwayatDisimpanLokal } from './riwayat'
+import { ambilRiwayat, catatPengingat } from './riwayat'
 import type { CatatanPengingat, TagihanPenghuni } from './tipe'
 import { waktuLengkap } from './util'
 import './pengingat-ringkas.css'
@@ -150,9 +150,6 @@ export default function PengingatTab({ kampungId, namaKampung, userId }: Props) 
         <p className="alert alert--info">Belum ada penghuni aktif. Tambahkan penghuni lewat menu Kos.</p>
       )}
       {riwayat.error && <p className="alert alert--warn">Riwayat pengingat gagal dimuat. {riwayat.error}</p>}
-      {riwayat.data && riwayatDisimpanLokal() && (
-        <p className="alert alert--warn">Riwayat pengingat sementara tersimpan di perangkat ini saja.</p>
-      )}
 
       {punyaTagihan.map((p) => {
         const catatan = catatanPerPenghuni.get(p.tenantId) ?? []
