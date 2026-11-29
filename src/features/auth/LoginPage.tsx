@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { supabase, isSupabaseConfigured } from '../../lib/supabase'
 import { pesanError } from '../../lib/errors'
+import LogoKos from '../../lib/LogoKos'
 import { useAuth } from './AuthContext'
 import TombolMata from './TombolMata'
 import './auth.css'
@@ -179,8 +180,10 @@ export default function LoginPage() {
       <div className="mw__glow" aria-hidden="true" />
       <div className="mw__bingkai">
         <section className="mw__kartu">
-          <div className="mw__logo" aria-hidden="true">KM</div>
-          <p className="mw__merek">Kampung Master</p>
+          <div style={{ display: 'grid', placeItems: 'center' }}>
+            <LogoKos ukuran={56} />
+          </div>
+          <p className="mw__merek">Kos Kosan</p>
           <h1 className="mw__judul">{judul}</h1>
           <p className="mw__sub">{sub}</p>
 
@@ -323,7 +326,7 @@ export default function LoginPage() {
           </div>
         </section>
       </div>
-      <p className="mw__hak">KAMPUNG MASTER · Kelola kos dengan seru.</p>
+      <p className="mw__hak">KOS KOSAN · Kelola kos dengan mudah.</p>
     </main>
   )
 }

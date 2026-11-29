@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { pesanError } from '../../lib/errors'
+import LogoKos from '../../lib/LogoKos'
 import { useAuth } from './AuthContext'
 import TombolMata from './TombolMata'
 import './auth.css'
@@ -48,15 +49,17 @@ export default function AturUlangPage() {
       <div className="mw__glow" aria-hidden="true" />
       <div className="mw__bingkai">
         <section className="mw__kartu">
-          <div className="mw__logo" aria-hidden="true">KM</div>
-          <p className="mw__merek">Kampung Master</p>
+          <div style={{ display: 'grid', placeItems: 'center' }}>
+            <LogoKos ukuran={56} />
+          </div>
+          <p className="mw__merek">Kos Kosan</p>
 
           {selesai ? (
             <>
               <h1 className="mw__judul">Kata sandi diperbarui</h1>
               <p className="mw__sub">Akunmu aman. Kamu sudah masuk dan siap melanjutkan.</p>
               <button type="button" className="mw__tombol" onClick={() => navigate('/', { replace: true })}>
-                Lanjut ke Kampung Master
+                Lanjut ke Kos Kosan
               </button>
             </>
           ) : !user ? (
@@ -109,7 +112,7 @@ export default function AturUlangPage() {
           )}
         </section>
       </div>
-      <p className="mw__hak">KAMPUNG MASTER · Kelola kos dengan seru.</p>
+      <p className="mw__hak">KOS KOSAN · Kelola kos dengan mudah.</p>
     </main>
   )
 }
