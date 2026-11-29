@@ -1,11 +1,13 @@
 :root {
   --hijau: #16a34a;
   --hijau-tua: #15803d;
+  --hijau-muda: #f0fdf4;
   --teks: #1f2937;
   --abu: #6b7280;
   --garis: #e5e7eb;
   --latar: #f8fafc;
-  --nav-tinggi: 3.5rem;
+  --permukaan: #f6f8f7;
+  --nav-tinggi: 3.75rem;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--teks);
   background: var(--latar);
@@ -13,17 +15,24 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; }
 h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+:focus-visible { outline: 2px solid var(--hijau); outline-offset: 2px; }
 
 .shell { min-height: 100dvh; max-width: 32rem; margin: 0 auto; background: #fff; display: flex; flex-direction: column; }
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1rem; padding-top: calc(.75rem + env(safe-area-inset-top)); border-bottom: 1px solid var(--garis); }
 .content { flex: 1; padding: 1rem; padding-bottom: calc(var(--nav-tinggi) + 1rem + env(safe-area-inset-bottom)); }
 
 .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 32rem; height: calc(var(--nav-tinggi) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: flex; background: #fff; border-top: 1px solid var(--garis); }
-.bottom-nav__item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; font-size: .7rem; color: var(--abu); text-decoration: none; }
+.bottom-nav__item { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; font-size: .7rem; color: var(--abu); text-decoration: none; }
 .bottom-nav__item.is-active { color: var(--hijau-tua); font-weight: 600; }
+.bottom-nav__item.is-active::before { content: ''; position: absolute; top: 0; width: 1.75rem; height: 3px; border-radius: 0 0 3px 3px; background: var(--hijau); }
 
 .layar-tengah { min-height: 100dvh; display: grid; place-items: center; color: var(--abu); }
 .placeholder p { color: var(--abu); }
+
+/* Baris yang bisa digeser ke samping (chip, tab) supaya tidak turun ke baris kedua di layar sempit. */
+.gulung-x { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gulung-x::-webkit-scrollbar { display: none; }
+.gulung-x > * { flex: none; }
 
 .auth { max-width: 24rem; margin: 0 auto; padding: 2rem 1.25rem; }
 .auth__sub { color: var(--abu); margin-top: 0; }
@@ -31,9 +40,12 @@ h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
 .auth__form label { display: grid; gap: .25rem; font-size: .875rem; }
 .auth__form input { padding: .7rem .8rem; font-size: 1rem; border: 1px solid var(--garis); border-radius: .5rem; }
 
-.btn { padding: .75rem 1rem; font-size: 1rem; border: 0; border-radius: .5rem; background: var(--hijau); color: #fff; cursor: pointer; }
+.btn { padding: .75rem 1rem; min-height: 2.75rem; font-size: 1rem; border: 0; border-radius: .6rem; background: var(--hijau); color: #fff; cursor: pointer; }
 .btn:disabled { opacity: .6; cursor: default; }
-.btn--link { background: none; color: var(--hijau-tua); padding: .25rem .5rem; font-size: .875rem; }
+.btn--link { background: none; color: var(--hijau-tua); padding: .25rem .5rem; min-height: 0; font-size: .875rem; }
+/* Varian dengan dua kelas agar tidak kalah dari .btn, apa pun urutan CSS yang dimuat per halaman. */
+.btn.btn--sekunder { background: #f3f4f6; color: var(--teks); }
+.btn.btn--bahaya { background: #fef2f2; color: #b91c1c; }
 
 .alert { padding: .6rem .8rem; border-radius: .5rem; font-size: .875rem; margin: 0; }
 .alert--error { background: #fef2f2; color: #b91c1c; }

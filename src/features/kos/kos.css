@@ -25,25 +25,29 @@
 .btn--sekunder { background: #f3f4f6; color: var(--teks); }
 .btn--bahaya { background: #fef2f2; color: var(--kos-bahaya); }
 
-/* Chip & filter */
+/* Chip & filter: satu baris, bisa digeser bila layar sempit (kelas .gulung-x dari styles.css) */
 .kos-chip-baris { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
-.kos-chip { padding: .35rem .7rem; font-size: .8rem; border: 1px solid var(--garis); border-radius: 999px; background: #fff; color: var(--teks); cursor: pointer; }
+.kos-chip-baris.gulung-x { flex-wrap: nowrap; }
+.kos-chip { padding: .3rem .7rem; font-size: .78rem; border: 1px solid var(--garis); border-radius: 999px; background: #fff; color: var(--teks); white-space: nowrap; cursor: pointer; }
 .kos-chip.is-aktif { background: var(--hijau); border-color: var(--hijau); color: #fff; }
 .kos-chip--kosong { border-color: var(--kos-kosong-garis); }
 .kos-chip--terisi { border-color: var(--kos-terisi-garis); }
 .kos-chip--perawatan { border-color: var(--kos-perawatan-garis); }
 .kos-chip--statis { cursor: default; background: #f3f4f6; }
 
-/* Denah */
+/* Denah: garis tebal di kiri menandai status, lencana kecil mengulangnya dengan teks (tidak hanya warna). */
 .kos-lantai h3 { font-size: .9rem; color: var(--abu); margin: .75rem 0 .4rem; }
 .kos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
-.kos-kartu { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .7rem .3rem; min-height: 5.2rem; border-radius: .6rem; border: 2px solid; cursor: pointer; text-align: center; font: inherit; color: var(--teks); }
-.kos-kartu--kosong { background: var(--kos-kosong-latar); border-color: var(--kos-kosong-garis); }
-.kos-kartu--terisi { background: var(--kos-terisi-latar); border-color: var(--kos-terisi-garis); }
-.kos-kartu--perawatan { background: var(--kos-perawatan-latar); border-color: var(--kos-perawatan-garis); }
+.kos-kartu { display: flex; flex-direction: column; align-items: stretch; gap: .15rem; min-width: 0; padding: .55rem .55rem .55rem .65rem; min-height: 4.6rem; border-radius: .7rem; border: 0; border-left: 4px solid; cursor: pointer; text-align: left; font: inherit; color: var(--teks); }
+.kos-kartu--kosong { background: var(--kos-kosong-latar); border-left-color: var(--kos-kosong-garis); }
+.kos-kartu--terisi { background: var(--kos-terisi-latar); border-left-color: var(--kos-terisi-garis); }
+.kos-kartu--perawatan { background: var(--kos-perawatan-latar); border-left-color: var(--kos-perawatan-garis); }
+.kos-kartu__atas { display: flex; justify-content: space-between; align-items: center; gap: .25rem; }
 .kos-kartu__kode { font-weight: 700; font-size: 1.05rem; }
-.kos-kartu__info { font-size: .75rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kos-kartu__harga { font-size: .7rem; color: var(--abu); }
+.kos-kartu .kos-lencana { padding: .05rem .4rem; font-size: .62rem; background: rgba(255, 255, 255, .7); }
+.kos-kartu__info { font-size: .78rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kos-kartu__harga { font-size: .7rem; color: #4b5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.kos-kartu__peringatan { align-self: flex-start; margin-top: .1rem; padding: .08rem .4rem; border-radius: .35rem; background: #fef3c7; color: #92400e; font-size: .66rem; font-weight: 600; }
 
 /* Daftar */
 .kos-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
