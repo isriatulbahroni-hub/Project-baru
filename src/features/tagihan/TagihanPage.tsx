@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AntrianBukti } from '../bukti'
 import { CaraBayar, FormInfoBayar } from '../infobayar'
 import { KeuanganPanel } from '../keuangan'
 import DaftarTagihan from './DaftarTagihan'
@@ -83,6 +84,7 @@ export default function TagihanPage() {
       ) : (
         <>
           {!kampung.pemilik && <CaraBayar kampungId={kampung.id} />}
+          {kampung.pemilik && <AntrianBukti kampungId={kampung.id} />}
           <DaftarTagihan kampungId={kampung.id} pemilik={kampung.pemilik} />
         </>
       )}

@@ -11,7 +11,9 @@ export const TEMPLAT_BAWAAN = [
 
 /** Ganti {variabel} dengan nilainya; variabel yang tidak dikenal dibiarkan apa adanya. */
 export function isiTemplat(templat: string, data: Record<string, string>): string {
-  return templat.replace(/\{(\w+)\}/g, (utuh: string, kunci: string) => data[kunci] ?? utuh)
+  return templat.replace(/\{(\w+)\}/g, (utuh: string, kunci: string) =>
+    Object.prototype.hasOwnProperty.call(data, kunci) ? data[kunci] : utuh,
+  )
 }
 
 const WAKTU_UTC = { timeZone: 'UTC' } as const
