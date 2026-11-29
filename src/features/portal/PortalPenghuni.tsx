@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { formatRupiah } from '../../lib/format'
 import { namaBulan, tglDariWaktu, tglPendek } from '../../lib/tanggal'
 import type { StatusPerawatan, StatusTagihan } from '../../lib/types'
+import { KirimBukti } from '../bukti'
 import { CaraBayar } from '../infobayar'
 import { usePortal } from './hooks'
 import type { TagihanSaya } from './tipe'
@@ -75,6 +76,8 @@ export default function PortalPenghuni() {
       </div>
 
       {berikutnya ? <CaraBayar kampungId={data.kampungId} pesanKonfirmasi={pesanKonfirmasi} /> : null}
+
+      {berikutnya ? <KirimBukti invoiceId={berikutnya.id} /> : null}
 
       {data.kontrakSelesai && data.sisaHariKontrak !== null ? (
         <div className="portal-blok">
