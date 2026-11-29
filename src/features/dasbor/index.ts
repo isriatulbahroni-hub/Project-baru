@@ -1,3 +1,5 @@
-// Pintu masuk publik fitur dasbor pemilik. Fitur lain hanya mengimpor dari berkas ini.
+// Pintu masuk publik fitur dasbor pengelola. Fitur lain hanya mengimpor dari berkas ini.
 export { default as Dasbor } from './Dasbor'
-export { persen, ringkasKamar, susunTren } from './hitung'
+export { persen, prediksiBulanDepan } from './hitung'
+export { IZIN_PERAN } from './akses'
+export type { IzinDasbor, PeranDasbor } from './tipe'
