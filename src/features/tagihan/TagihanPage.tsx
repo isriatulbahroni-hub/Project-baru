@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { CaraBayar, FormInfoBayar } from '../infobayar'
+import { KeuanganPanel } from '../keuangan'
 import DaftarTagihan from './DaftarTagihan'
 import PanelLaporan from './PanelLaporan'
 import { useKampung } from './useKampung'
 import './tagihan.css'
 
-type Tab = 'daftar' | 'laporan' | 'infobayar'
+type Tab = 'daftar' | 'laporan' | 'keuangan' | 'infobayar'
 
 export default function TagihanPage() {
   const { kampung, loading, error } = useKampung()
@@ -55,6 +56,15 @@ export default function TagihanPage() {
           <button
             type="button"
             role="tab"
+            aria-selected={tab === 'keuangan'}
+            className={tab === 'keuangan' ? 'tg-tab is-aktif' : 'tg-tab'}
+            onClick={() => setTab('keuangan')}
+          >
+            Keuangan
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === 'infobayar'}
             className={tab === 'infobayar' ? 'tg-tab is-aktif' : 'tg-tab'}
             onClick={() => setTab('infobayar')}
@@ -66,6 +76,8 @@ export default function TagihanPage() {
 
       {kampung.pemilik && tab === 'laporan' ? (
         <PanelLaporan kampungId={kampung.id} />
+      ) : kampung.pemilik && tab === 'keuangan' ? (
+        <KeuanganPanel kampungId={kampung.id} />
       ) : kampung.pemilik && tab === 'infobayar' ? (
         <FormInfoBayar kampungId={kampung.id} />
       ) : (
