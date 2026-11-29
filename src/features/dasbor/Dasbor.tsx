@@ -1,22 +1,27 @@
 import { Link } from 'react-router-dom'
 import { formatRupiah } from '../../lib/format'
-import { formatSingkat, persen } from './hitung'
-import { useDasbor } from './hooks'
-import { tautanPengingat } from './pesan'
-import { namaBulan, tglPendek } from './tanggal'
-import type { DataDasbor } from './tipe'
+import { IZIN_PERAN } from './akses'
+import { bulanDepan, formatSingkat, persen, prediksiBulanDepan } from './hitung'
+import { useIsiDasbor, useProperti, usePilihanProperti } from './hooks'
+import PemilihProperti from './PemilihProperti'
+import PerluPerhatian from './PerluPerhatian'
+import { labelBulanPendek, namaBulan, tglDariWaktu } from './tanggal'
+import TindakanCepat from './TindakanCepat'
+import type { BarisAktivitas, Properti, RingkasanDasbor } from './tipe'
 import './dasbor.css'
+import './dasbor-aksi.css'
 
 interface PropsKartu {
   judul: string
   nilai: string
   catatan?: string
   nada?: 'baik' | 'awas'
+  lebar?: boolean
 }
 
-function Kartu({ judul, nilai, catatan, nada }: PropsKartu) {
+function Kartu({ judul, nilai, catatan, nada, lebar }: PropsKartu) {
   return (
-    <div className={`dasbor-kartu${nada ? ` dasbor-kartu--${nada}` : ''}`}>
+    <div className={`dasbor-kartu${nada ? ` dasbor-kartu--${nada}` : ''}${lebar ? ' dasbor-kartu--lebar' : ''}`}>
       <span className="dasbor-kartu__judul">{judul}</span>
       <strong className="dasbor-kartu__nilai">{nilai}</strong>
       {catatan ? <span className="dasbor-kartu__catatan">{catatan}</span> : null}
@@ -24,7 +29,7 @@ function Kartu({ judul, nilai, catatan, nada }: PropsKartu) {
   )
 }
 
-function TrenPemasukan({ tren }: { tren: DataDasbor['tren'] }) {
+function TrenPemasukan({ tren }: { tren: RingkasanDasbor['tren'] }) {
   const puncak = Math.max(0, ...tren.map((t) => t.jumlah))
   return (
     <div className="dasbor-tren" role="img" aria-label={`Pemasukan ${tren.length} bulan terakhir`}>
@@ -36,7 +41,7 @@ function TrenPemasukan({ tren }: { tren: DataDasbor['tren'] }) {
             <div className="dasbor-tren__batang">
               <div className="dasbor-tren__isi" style={{ height: `${tinggi}%` }} />
             </div>
-            <span className="dasbor-tren__label">{t.label}</span>
+            <span className="dasbor-tren__label">{labelBulanPendek(t.bulan)}</span>
           </div>
         )
       })}
@@ -44,145 +49,167 @@ function TrenPemasukan({ tren }: { tren: DataDasbor['tren'] }) {
   )
 }
 
-function labelKamar(kode: string | null): string {
-  return kode ? `Kamar ${kode}` : 'Tanpa kamar'
+function teksAktivitas(a: BarisAktivitas, tampilNominal: boolean): string {
+  const nama = a.nama ?? 'Penghuni'
+  if (a.jenis === 'pembayaran')
+    return tampilNominal && a.nominal != null ? `${nama} membayar ${formatRupiah(a.nominal)}` : `${nama} melakukan pembayaran`
+  if (a.jenis === 'perbaikan') return `${nama} melapor: ${a.judul ?? 'perbaikan'}`
+  return tampilNominal && a.nominal != null
+    ? `${nama} mengirim bukti transfer ${formatRupiah(a.nominal)}`
+    : `${nama} mengirim bukti transfer`
 }
 
-/** Dasbor pemilik di Beranda. Tidak menampilkan apa pun untuk pengguna yang bukan pemilik kos. */
-export default function Dasbor() {
-  const { data, loading, error } = useDasbor()
+interface PropsIsi {
+  properti: Properti[]
+  kampungIds: string[]
+}
+
+function IsiDasbor({ properti, kampungIds }: PropsIsi) {
+  const { data, loading, error, muatUlang } = useIsiDasbor(kampungIds)
+  const namaProperti = (id: string) => properti.find((p) => p.id === id)?.nama ?? 'Kos'
 
   if (loading) return <p className="dasbor-info">Memuat dasbor...</p>
-  if (error) return <p className="alert alert--error">{error}</p>
-  if (!data) return null
+  if (error)
+    return (
+      <p className="alert alert--error">
+        {error}{' '}
+        <button type="button" className="btn btn--link" onClick={muatUlang}>
+          Coba lagi
+        </button>
+      </p>
+    )
+  if (!data?.ringkasan) return null
 
-  const { kamar } = data
+  const { ringkasan: r, peran } = data
+  const izin = IZIN_PERAN[peran]
+  const { kamar } = r
+
   if (kamar.total === 0) {
     return (
-      <section className="dasbor">
-        <p className="dasbor-info">
-          Belum ada kamar di {data.namaKos}. Mulai dengan menambah kamar di <Link to="/kos">Kos</Link>.
-        </p>
-      </section>
+      <p className="dasbor-info">
+        Belum ada kamar. Mulai dengan menambah kamar di <Link to="/kos">Kos</Link>.
+      </p>
     )
   }
 
-  const persenTerkumpul = persen(data.terkumpulBulanIni, data.ditagihBulanIni)
-  const sisaTelat = data.jumlahTelat - data.telat.length
-  const perluPerhatian = data.telat.length > 0 || data.kontrakBerakhir.length > 0 || data.perbaikan.length > 0
+  const belumDiterima = Math.max(0, r.ditagihBulanIni - r.diterimaBulanIni)
+  const persenDiterima = persen(r.diterimaBulanIni, r.ditagihBulanIni)
+  const prediksi = prediksiBulanDepan(r.tren, r.bulan)
 
   return (
-    <section className="dasbor" aria-label={`Dasbor ${data.namaKos}`}>
+    <>
+      {izin.tindakan ? <TindakanCepat ringkasan={r} namaProperti={namaProperti} /> : null}
+
       <div className="dasbor-kartu-grid">
         <Kartu
           judul="Okupansi"
           nilai={`${kamar.okupansiPersen}%`}
-          catatan={`${kamar.terisi} terisi, ${kamar.kosong} kosong${kamar.perawatan > 0 ? `, ${kamar.perawatan} perawatan` : ''}`}
+          catatan={`${kamar.terisi} terisi, ${kamar.kosong} kosong${kamar.dipesan > 0 ? `, ${kamar.dipesan} dipesan` : ''}`}
         />
-        <Kartu judul="Penghuni aktif" nilai={String(data.penghuniAktif)} catatan={`${kamar.total} kamar`} />
-        <Kartu
-          judul={`Terkumpul ${namaBulan(data.bulan)}`}
-          nilai={formatRupiah(data.terkumpulBulanIni)}
-          catatan={
-            data.ditagihBulanIni > 0
-              ? `${persenTerkumpul}% dari ${formatRupiah(data.ditagihBulanIni)}`
-              : 'Belum ada tagihan bulan ini'
-          }
-        />
+        <Kartu judul="Penghuni aktif" nilai={String(r.penghuniAktif)} catatan={`${kamar.total} kamar`} />
+        {izin.keuangan ? (
+          <Kartu
+            judul={`Diterima ${namaBulan(r.bulan)}`}
+            nilai={formatRupiah(r.diterimaBulanIni)}
+            catatan={
+              r.ditagihBulanIni > 0
+                ? `${persenDiterima}% dari ${formatRupiah(r.ditagihBulanIni)}; belum diterima ${formatRupiah(belumDiterima)}`
+                : 'Belum ada tagihan bulan ini'
+            }
+          />
+        ) : null}
         <Kartu
           judul="Tunggakan"
-          nilai={formatRupiah(data.tunggakanTotal)}
-          catatan={data.jumlahTelat > 0 ? `${data.jumlahTelat} tagihan telat` : 'Tidak ada yang telat'}
-          nada={data.jumlahTelat > 0 ? 'awas' : 'baik'}
+          nilai={formatRupiah(r.tunggakanTotal)}
+          catatan={r.jumlahTelat > 0 ? `${r.jumlahTelat} tagihan telat` : 'Tidak ada yang telat'}
+          nada={r.jumlahTelat > 0 ? 'awas' : 'baik'}
         />
-      </div>
-
-      <div className="dasbor-blok">
-        <h2 className="dasbor-judul">Pemasukan 6 bulan terakhir</h2>
-        <TrenPemasukan tren={data.tren} />
-      </div>
-
-      <div className="dasbor-blok">
-        <h2 className="dasbor-judul">Perlu perhatian</h2>
-        {!perluPerhatian ? <p className="dasbor-info">Semua beres. Tidak ada yang perlu ditindak.</p> : null}
-
-        {data.telat.length > 0 ? (
-          <div className="dasbor-grup">
-            <h3 className="dasbor-subjudul">
-              Tagihan telat <Link to="/tagihan">Lihat semua</Link>
-            </h3>
-            <ul className="dasbor-daftar">
-              {data.telat.map((t) => {
-                const tautanWa = tautanPengingat(t, data.namaKos)
-                return (
-                  <li key={t.id}>
-                    <span>
-                      <strong>{t.namaPenghuni}</strong>
-                      <small>
-                        {labelKamar(t.kodeKamar)}, telat {t.hariTelat} hari
-                      </small>
-                    </span>
-                    <span className="dasbor-daftar__nilai dasbor-daftar__nilai--awas">
-                      {formatRupiah(t.sisa)}
-                      {tautanWa ? (
-                        <a className="dasbor-wa" href={tautanWa} target="_blank" rel="noopener noreferrer">
-                          Ingatkan via WA
-                        </a>
-                      ) : (
-                        <small>Nomor HP belum ada</small>
-                      )}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-            {sisaTelat > 0 ? <p className="dasbor-info">dan {sisaTelat} tagihan telat lainnya</p> : null}
-          </div>
+        {izin.keuangan ? (
+          <Kartu
+            judul="Laba bersih"
+            nilai={r.labaBersih == null ? '-' : formatRupiah(r.labaBersih)}
+            catatan={r.labaBersih == null ? 'Belum tersedia: menunggu data pengeluaran' : namaBulan(r.bulan)}
+          />
         ) : null}
-
-        {data.kontrakBerakhir.length > 0 ? (
-          <div className="dasbor-grup">
-            <h3 className="dasbor-subjudul">
-              Kontrak segera berakhir <Link to="/kos">Kelola</Link>
-            </h3>
-            <ul className="dasbor-daftar">
-              {data.kontrakBerakhir.map((k) => (
-                <li key={k.id}>
-                  <span>
-                    <strong>{k.namaPenghuni}</strong>
-                    <small>{labelKamar(k.kodeKamar)}</small>
-                  </span>
-                  <span className="dasbor-daftar__nilai">
-                    {tglPendek(k.tanggalSelesai)}
-                    <small>{k.sisaHari === 0 ? 'hari ini' : `${k.sisaHari} hari lagi`}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        {data.perbaikan.length > 0 ? (
-          <div className="dasbor-grup">
-            <h3 className="dasbor-subjudul">
-              Perbaikan terbuka ({data.jumlahPerbaikanTerbuka}) <Link to="/notifikasi">Buka</Link>
-            </h3>
-            <ul className="dasbor-daftar">
-              {data.perbaikan.map((r) => (
-                <li key={r.id}>
-                  <span>
-                    <strong>{r.judul}</strong>
-                    <small>
-                      {labelKamar(r.kodeKamar)}, {r.status}
-                    </small>
-                  </span>
-                  <span className={`dasbor-label dasbor-label--${r.prioritas}`}>{r.prioritas}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        {izin.keuangan ? (
+          <Kartu
+            judul={`Prediksi ${namaBulan(bulanDepan(r.bulan))}`}
+            nilai={prediksi ? formatRupiah(prediksi.nilai) : '-'}
+            catatan={
+              prediksi
+                ? `Rata-rata pemasukan ${prediksi.bulanDipakai.length} bulan lengkap terakhir (${prediksi.bulanDipakai.map(labelBulanPendek).join(', ')}). Perkiraan, bukan jaminan.`
+                : 'Belum cukup data: butuh pemasukan minimal 2 bulan lengkap'
+            }
+            lebar
+          />
         ) : null}
       </div>
+
+      <PerluPerhatian ringkasan={r} izin={izin} namaProperti={namaProperti} />
+
+      {izin.keuangan ? (
+        <div className="dasbor-blok">
+          <h2 className="dasbor-judul">Pemasukan 6 bulan terakhir</h2>
+          <TrenPemasukan tren={r.tren} />
+        </div>
+      ) : null}
+
+      {r.jumlahPerbaikanTerbuka > 0 ? (
+        <div className="dasbor-blok">
+          <h2 className="dasbor-subjudul dasbor-judul">
+            Perbaikan terbuka ({r.jumlahPerbaikanTerbuka})
+            {izin.tindakan ? <Link to="/notifikasi?tab=perbaikan">Buka</Link> : null}
+          </h2>
+          <ul className="dasbor-daftar">
+            {r.perbaikan.map((p) => (
+              <li key={p.id}>
+                <span>
+                  <strong>{p.judul}</strong>
+                  <small>
+                    {p.kodeKamar ? `Kamar ${p.kodeKamar}` : 'Tanpa kamar'}, {p.status}
+                  </small>
+                </span>
+                <span className={`dasbor-label dasbor-label--${p.prioritas}`}>{p.prioritas}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {r.aktivitas.length > 0 ? (
+        <div className="dasbor-blok">
+          <h2 className="dasbor-judul">Aktivitas terbaru</h2>
+          <ul className="dasbor-daftar">
+            {r.aktivitas.map((a, i) => (
+              <li key={`${a.waktu}-${i}`}>
+                <span>
+                  <strong>{teksAktivitas(a, izin.keuangan)}</strong>
+                  <small>{tglDariWaktu(a.waktu)}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </>
+  )
+}
+
+/** Dasbor pengelola di Beranda. Tidak menampilkan apa pun untuk pengguna yang bukan pengelola (mis. penghuni). */
+export default function Dasbor() {
+  const { data: properti, loading, error, userId } = useProperti()
+  if (loading) return <p className="dasbor-info">Memuat dasbor...</p>
+  if (error) return <p className="alert alert--error">{error}</p>
+  if (!properti || properti.length === 0) return null
+  return <DasborProperti properti={properti} userId={userId} />
+}
+
+function DasborProperti({ properti, userId }: { properti: Properti[]; userId: string | null }) {
+  const { pilihan, ubah, kampungIds } = usePilihanProperti(userId, properti)
+  return (
+    <section className="dasbor" aria-label="Dasbor">
+      <PemilihProperti properti={properti} nilai={pilihan} onUbah={ubah} />
+      <IsiDasbor properti={properti} kampungIds={kampungIds} />
     </section>
   )
 }
