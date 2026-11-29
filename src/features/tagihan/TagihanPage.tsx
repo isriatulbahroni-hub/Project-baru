@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { AntrianBukti } from '../bukti'
 import { CaraBayar, FormInfoBayar } from '../infobayar'
 import { KeuanganPanel } from '../keuangan'
@@ -9,9 +10,21 @@ import './tagihan.css'
 
 type Tab = 'daftar' | 'laporan' | 'keuangan' | 'infobayar'
 
+const TAB: { nilai: Tab; label: string }[] = [
+  { nilai: 'daftar', label: 'Daftar' },
+  { nilai: 'laporan', label: 'Laporan' },
+  { nilai: 'keuangan', label: 'Keuangan' },
+  { nilai: 'infobayar', label: 'Cara bayar' },
+]
+
+function tabDariUrl(nilai: string | null): Tab {
+  return TAB.find((t) => t.nilai === nilai)?.nilai ?? 'daftar'
+}
+
 export default function TagihanPage() {
   const { kampung, loading, error } = useKampung()
-  const [tab, setTab] = useState<Tab>('daftar')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(() => tabDariUrl(params.get('tab')))
 
   if (loading) return <p className="tg-info">Memuat…</p>
   if (error) {
@@ -36,42 +49,18 @@ export default function TagihanPage() {
 
       {kampung.pemilik && (
         <div className="tg-tabs" role="tablist" aria-label="Bagian tagihan">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'daftar'}
-            className={tab === 'daftar' ? 'tg-tab is-aktif' : 'tg-tab'}
-            onClick={() => setTab('daftar')}
-          >
-            Daftar
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'laporan'}
-            className={tab === 'laporan' ? 'tg-tab is-aktif' : 'tg-tab'}
-            onClick={() => setTab('laporan')}
-          >
-            Laporan
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'keuangan'}
-            className={tab === 'keuangan' ? 'tg-tab is-aktif' : 'tg-tab'}
-            onClick={() => setTab('keuangan')}
-          >
-            Keuangan
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'infobayar'}
-            className={tab === 'infobayar' ? 'tg-tab is-aktif' : 'tg-tab'}
-            onClick={() => setTab('infobayar')}
-          >
-            Cara bayar
-          </button>
+          {TAB.map((t) => (
+            <button
+              key={t.nilai}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.nilai}
+              className={tab === t.nilai ? 'tg-tab is-aktif' : 'tg-tab'}
+              onClick={() => setTab(t.nilai)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
       )}
 

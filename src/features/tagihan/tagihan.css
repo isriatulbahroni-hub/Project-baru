@@ -3,27 +3,38 @@
 .tg-info { color: var(--abu); font-size: .9rem; margin: .25rem 0; }
 .tg-kecil { color: var(--abu); font-size: .8rem; }
 .tg-penuh { width: 100%; }
-.btn--sekunder { background: #fff; color: var(--hijau-tua); border: 1px solid var(--hijau); }
+/* Dibatasi di .tg supaya mengalahkan .btn dan varian abu-abu dari modul lain. */
+.tg .btn.btn--sekunder, .tg-lembar .btn.btn--sekunder { background: #fff; color: var(--hijau-tua); border: 1px solid var(--hijau); }
 
-.tg-tabs { display: flex; border-bottom: 1px solid var(--garis); }
-.tg-tab { flex: 1; padding: .6rem; background: none; border: 0; border-bottom: 2px solid transparent; font-size: .95rem; color: var(--abu); cursor: pointer; }
+/* Tab bisa digeser bila layar sempit; label tidak boleh patah jadi dua baris. */
+.tg-tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--garis); }
+.tg-tabs::-webkit-scrollbar { display: none; }
+.tg-tab { flex: 1 0 auto; padding: .6rem .9rem; background: none; border: 0; border-bottom: 2px solid transparent; font-size: .95rem; white-space: nowrap; color: var(--abu); cursor: pointer; }
 .tg-tab.is-aktif { color: var(--hijau-tua); border-bottom-color: var(--hijau); font-weight: 600; }
 
-.tg-chips { display: flex; gap: .4rem; flex-wrap: wrap; }
-.tg-chip { padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--garis); background: #fff; font-size: .875rem; cursor: pointer; }
+.tg-chips { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; }
+.tg-chips::-webkit-scrollbar { display: none; }
+.tg-chip { flex: none; padding: .35rem .85rem; border-radius: 999px; border: 1px solid var(--garis); background: #fff; font-size: .85rem; white-space: nowrap; cursor: pointer; }
 .tg-chip.is-aktif { background: var(--hijau); border-color: var(--hijau); color: #fff; }
 
-.tg-baris { display: flex; align-items: end; gap: .5rem; }
-.tg-bulan { display: grid; gap: .25rem; font-size: .8rem; color: var(--abu); }
-.tg-bulan input, .tg-form input:not([type='radio']):not([type='file']) { padding: .6rem .7rem; font-size: 1rem; border: 1px solid var(--garis); border-radius: .5rem; font-family: inherit; }
+.tg-baris { display: flex; align-items: center; gap: .5rem; }
+.tg-bulan { display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: var(--abu); }
+.tg-bulan select { padding: .45rem .6rem; font-size: .9rem; border: 1px solid var(--garis); border-radius: .5rem; background: #fff; color: var(--teks); font-family: inherit; }
+.tg-form input:not([type='radio']):not([type='file']) { padding: .6rem .7rem; font-size: 1rem; border: 1px solid var(--garis); border-radius: .5rem; font-family: inherit; }
 
 .tg-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-.tg-kartu { border: 1px solid var(--garis); border-radius: .75rem; padding: .8rem; background: #fff; }
+.tg-kartu { border-radius: .85rem; padding: .85rem; background: var(--permukaan); }
+.tg-kartu--telat { background: #fef2f2; }
 .tg-kartu__atas { display: flex; justify-content: space-between; gap: .5rem; align-items: start; }
 .tg-rincian { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: .7rem 0 0; }
 .tg-rincian dt { font-size: .7rem; color: var(--abu); }
-.tg-rincian dd { margin: 0; font-size: .85rem; font-weight: 600; }
-.tg-aksi { display: flex; align-items: center; gap: .5rem; margin-top: .7rem; }
+.tg-rincian dd { margin: 0; font-size: .85rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tg-rincian__sisa--telat { color: #b91c1c; }
+.tg-rincian__sisa--nol { color: var(--abu); font-weight: 500; }
+.tg-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .7rem; }
+.tg-aksi .btn { padding: .45rem .9rem; min-height: 2.5rem; font-size: .875rem; }
+.tg-aksi .btn--link { min-height: 0; padding: .25rem .5rem; }
+.tg-aksi a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 .tg-lencana { padding: .15rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 600; white-space: nowrap; }
 .tg-lencana--lunas { background: #dcfce7; color: #166534; }

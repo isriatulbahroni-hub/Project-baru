@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { pesanError } from '../../lib/errors'
 import { formatRupiah } from '../../lib/format'
 import { buatTagihanBulanIni, daftarTagihan } from './api'
@@ -15,6 +16,17 @@ const FILTER: { nilai: FilterTagihan; label: string }[] = [
   { nilai: 'lunas', label: 'Lunas' },
 ]
 
+/** Bulan berjalan dan sebelasnya ke belakang, format YYYY-MM, terbaru dulu. */
+function daftarPeriode(jumlah = 12): string[] {
+  const sekarang = new Date()
+  const hasil: string[] = []
+  for (let i = 0; i < jumlah; i++) {
+    const d = new Date(sekarang.getFullYear(), sekarang.getMonth() - i, 1)
+    hasil.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)
+  }
+  return hasil
+}
+
 interface Props {
   kampungId: string
   pemilik: boolean
@@ -29,6 +41,9 @@ export default function DaftarTagihan({ kampungId, pemilik }: Props) {
 
   const ambil = useCallback(() => daftarTagihan(kampungId, filter, bulan || null), [kampungId, filter, bulan])
   const { data, loading, error, muatUlang } = useMuatData(ambil)
+
+  const periode = daftarPeriode()
+  if (bulan && !periode.includes(bulan)) periode.push(bulan)
 
   async function buatTagihan() {
     setMembuat(true)
@@ -51,7 +66,7 @@ export default function DaftarTagihan({ kampungId, pemilik }: Props) {
   }
 
   return (
-    <div>
+    <div className="tg">
       <div className="tg-chips" role="group" aria-label="Filter status tagihan">
         {FILTER.map((f) => (
           <button
@@ -69,13 +84,15 @@ export default function DaftarTagihan({ kampungId, pemilik }: Props) {
       <div className="tg-baris">
         <label className="tg-bulan">
           <span>Periode</span>
-          <input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} />
+          <select value={bulan} onChange={(e) => setBulan(e.target.value)}>
+            <option value="">Semua periode</option>
+            {periode.map((p) => (
+              <option key={p} value={p}>
+                {namaBulan(p)}
+              </option>
+            ))}
+          </select>
         </label>
-        {bulan && (
-          <button type="button" className="btn btn--link" onClick={() => setBulan('')}>
-            Semua periode
-          </button>
-        )}
       </div>
 
       {pemilik && (
@@ -104,7 +121,7 @@ export default function DaftarTagihan({ kampungId, pemilik }: Props) {
         {(data ?? []).map((t) => {
           const st = infoStatus(t)
           return (
-            <li key={t.id} className="tg-kartu">
+            <li key={t.id} className={`tg-kartu tg-kartu--${st.kelas}`}>
               <div className="tg-kartu__atas">
                 <div>
                   <strong>{t.namaPenghuni}</strong>
@@ -122,7 +139,13 @@ export default function DaftarTagihan({ kampungId, pemilik }: Props) {
                 </div>
                 <div>
                   <dt>Sisa</dt>
-                  <dd>{formatRupiah(t.sisa)}</dd>
+                  <dd
+                    className={
+                      t.sisa === 0 ? 'tg-rincian__sisa--nol' : st.kelas === 'telat' ? 'tg-rincian__sisa--telat' : undefined
+                    }
+                  >
+                    {formatRupiah(t.sisa)}
+                  </dd>
                 </div>
                 <div>
                   <dt>Jatuh tempo</dt>
@@ -132,9 +155,14 @@ export default function DaftarTagihan({ kampungId, pemilik }: Props) {
               {pemilik && (
                 <div className="tg-aksi">
                   {t.sisa > 0 && t.status !== 'lunas' && (
-                    <button type="button" className="btn" onClick={() => setDipilih(t)}>
-                      Catat pembayaran
-                    </button>
+                    <>
+                      <button type="button" className="btn" onClick={() => setDipilih(t)}>
+                        Catat pembayaran
+                      </button>
+                      <Link className="btn btn--sekunder" to="/notifikasi?tab=pengingat">
+                        Ingatkan
+                      </Link>
+                    </>
                   )}
                   {t.dibayar > 0 && (
                     <button type="button" className="btn btn--link" onClick={() => setDipilih(t)}>
