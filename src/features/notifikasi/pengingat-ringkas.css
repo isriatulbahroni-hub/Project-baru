@@ -1,0 +1,4 @@
+.notif-aman__daftar { list-style: none; margin: 0; padding: 0; display: grid; }
+.notif-aman__daftar li { display: grid; gap: .2rem; padding: .45rem 0; border-top: 1px solid var(--garis); }
+.notif-aman__daftar li:first-child { border-top: 0; }
+.notif-aman__baris { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .9rem; }

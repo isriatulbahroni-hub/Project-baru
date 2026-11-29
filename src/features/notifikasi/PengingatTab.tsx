@@ -17,6 +17,7 @@ import {
 import { ambilRiwayat, catatPengingat, riwayatDisimpanLokal } from './riwayat'
 import type { CatatanPengingat, TagihanPenghuni } from './tipe'
 import { waktuLengkap } from './util'
+import './pengingat-ringkas.css'
 
 interface Props {
   kampungId: string
@@ -28,6 +29,19 @@ interface Draf {
   tagihan: TagihanPenghuni
   noHp: string | null
   teks: string
+}
+
+function DaftarRiwayat({ catatan }: { catatan: CatatanPengingat[] }) {
+  return (
+    <ul>
+      {catatan.map((c) => (
+        <li key={c.id}>
+          <div className="notif-kecil">{waktuLengkap(c.createdAt)}</div>
+          <div className="notif-cuplikan">{c.pesan}</div>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export default function PengingatTab({ kampungId, namaKampung, userId }: Props) {
@@ -96,6 +110,9 @@ export default function PengingatTab({ kampungId, namaKampung, userId }: Props) 
 
   // Yang punya tagihan telat di atas, lalu yang punya tagihan, lalu sisanya (urut nama dari server).
   const urut = [...(penghuni.data ?? [])].sort((a, b) => peringkat(a.tagihan) - peringkat(b.tagihan))
+  const punyaTagihan = urut.filter((p) => p.tagihan.length > 0)
+  // Penghuni tanpa tunggakan digabung dalam satu kartu agar daftar tidak penuh pesan yang sama.
+  const tanpaTagihan = urut.filter((p) => p.tagihan.length === 0)
 
   return (
     <section className="notif-bagian">
@@ -137,7 +154,7 @@ export default function PengingatTab({ kampungId, namaKampung, userId }: Props) 
         <p className="alert alert--warn">Riwayat pengingat sementara tersimpan di perangkat ini saja.</p>
       )}
 
-      {urut.map((p) => {
+      {punyaTagihan.map((p) => {
         const catatan = catatanPerPenghuni.get(p.tenantId) ?? []
         return (
           <article key={p.tenantId} className="notif-kartu">
@@ -146,7 +163,6 @@ export default function PengingatTab({ kampungId, namaKampung, userId }: Props) 
               <span className="notif-kecil">{p.kodeKamar ? `Kamar ${p.kodeKamar}` : 'Tanpa kamar'}</span>
             </header>
 
-            {p.tagihan.length === 0 && <p className="notif-kecil">Tidak ada tagihan tertunggak.</p>}
             {p.tagihan.map((t) => (
               <div key={t.invoiceId} className="notif-baris notif-baris--antar">
                 <div>
@@ -164,7 +180,7 @@ export default function PengingatTab({ kampungId, namaKampung, userId }: Props) 
                 </button>
               </div>
             ))}
-            {!p.noHp && p.tagihan.length > 0 && <p className="notif-kecil">Nomor HP belum diisi, lengkapi di menu Kos.</p>}
+            {!p.noHp && <p className="notif-kecil">Nomor HP belum diisi, lengkapi di menu Kos.</p>}
 
             <details className="notif-riwayat">
               <summary>
@@ -172,18 +188,42 @@ export default function PengingatTab({ kampungId, namaKampung, userId }: Props) 
                 {catatan[0] && <span className="notif-kecil"> · terakhir {waktuLengkap(catatan[0].createdAt)}</span>}
               </summary>
               {catatan.length === 0 && <p className="notif-kecil">Belum pernah diingatkan.</p>}
-              <ul>
-                {catatan.map((c) => (
-                  <li key={c.id}>
-                    <div className="notif-kecil">{waktuLengkap(c.createdAt)}</div>
-                    <div className="notif-cuplikan">{c.pesan}</div>
-                  </li>
-                ))}
-              </ul>
+              <DaftarRiwayat catatan={catatan} />
             </details>
           </article>
         )
       })}
+
+      {tanpaTagihan.length > 0 && (
+        <section className="notif-kartu" aria-label="Penghuni tanpa tunggakan">
+          <header className="notif-kepala">
+            <strong>Tidak ada tunggakan</strong>
+            <span className="notif-kecil">{tanpaTagihan.length} penghuni</span>
+          </header>
+          <ul className="notif-aman__daftar">
+            {tanpaTagihan.map((p) => {
+              const catatan = catatanPerPenghuni.get(p.tenantId) ?? []
+              return (
+                <li key={p.tenantId}>
+                  <div className="notif-aman__baris">
+                    <span>{p.nama}</span>
+                    <span className="notif-kecil">{p.kodeKamar ? `Kamar ${p.kodeKamar}` : 'Tanpa kamar'}</span>
+                  </div>
+                  {catatan.length > 0 && (
+                    <details className="notif-riwayat">
+                      <summary>
+                        Riwayat pengingat ({catatan.length})
+                        <span className="notif-kecil"> · terakhir {waktuLengkap(catatan[0].createdAt)}</span>
+                      </summary>
+                      <DaftarRiwayat catatan={catatan} />
+                    </details>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
 
       {draf && (
         <Lembar judul={`Ingatkan ${draf.tagihan.namaPenghuni}`} onTutup={() => setDraf(null)}>
