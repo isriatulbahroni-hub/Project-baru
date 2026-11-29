@@ -4,11 +4,17 @@ import BottomNav from './BottomNav'
 
 export default function AppLayout() {
   const { user, signOut } = useAuth()
+
+  function keluar() {
+    // Tombol ada di pojok atas dan mudah terketuk tanpa sengaja, jadi minta konfirmasi dulu.
+    if (window.confirm('Keluar dari akun ini?')) void signOut()
+  }
+
   return (
     <div className="shell">
       <header className="topbar">
         <strong>Kampung Master</strong>
-        <button type="button" className="btn btn--link" onClick={() => void signOut()} title={user?.email ?? ''}>
+        <button type="button" className="btn btn--link" onClick={keluar} title={user?.email ?? ''}>
           Keluar
         </button>
       </header>
