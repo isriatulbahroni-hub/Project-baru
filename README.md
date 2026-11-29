@@ -1,4 +1,4 @@
-# Kampung Master
+# Kos Kosan
 
 Aplikasi pengelola kos (nanti juga RT) yang lengkap dan profesional untuk pasar Indonesia.
 
