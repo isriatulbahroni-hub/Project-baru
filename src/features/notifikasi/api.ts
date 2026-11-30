@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase'
+import { ambilKonteksAkses, boleh } from '../akses'
 import type { Announcement, PrioritasPerawatan, StatusPerawatan } from '../../lib/types'
 import type { KonteksNotifikasi, LaporanPerbaikan, PenghuniPengingat } from './tipe'
 
@@ -36,17 +37,12 @@ interface BarisTagihan {
  * pemilik = punya kampung; penghuni = tertaut ke baris `tenants` aktif.
  */
 export async function ambilKonteks(userId: string): Promise<KonteksNotifikasi | null> {
-  const milik = await supabase
-    .from('kampung')
-    .select('id, nama')
-    .eq('owner_id', userId)
-    .order('created_at')
-    .limit(1)
-    .maybeSingle()
-  if (milik.error) throw milik.error
-  if (milik.data) {
-    const k = milik.data as BarisKampung
-    return { peran: 'pemilik', kampungId: k.id, namaKampung: k.nama, tenantId: null, roomId: null }
+  // Pengelola, staf, dan auditor memakai tampilan pengelola (RLS yang membatasi apa yang bisa ditulis);
+  // teknisi dan mode penghuni jatuh ke jalur penghuni di bawah.
+  const akses = await ambilKonteksAkses(userId)
+  if (akses.mode === 'kelola' && akses.kampungAktif && boleh(akses.peran, 'baca')) {
+    const k = akses.kampungAktif
+    return { peran: 'pemilik', kampungId: k.kampungId, namaKampung: k.namaKampung, tenantId: null, roomId: null }
   }
 
   const tinggal = await supabase

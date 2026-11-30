@@ -1,14 +1,10 @@
 import { NavLink } from 'react-router-dom'
-import Ikon, { type NamaIkon } from '../../lib/Ikon'
+import { useAkses } from '../../features/akses'
+import Ikon from '../../lib/Ikon'
 
-const menu: { to: string; label: string; ikon: NamaIkon; end: boolean }[] = [
-  { to: '/', label: 'Beranda', ikon: 'beranda', end: true },
-  { to: '/kos', label: 'Kos', ikon: 'kos', end: false },
-  { to: '/tagihan', label: 'Tagihan', ikon: 'tagihan', end: false },
-  { to: '/notifikasi', label: 'Notifikasi', ikon: 'notifikasi', end: false },
-]
-
+/** Menu bawah mengikuti mode (pengelola/penghuni) dan peran di kos aktif. */
 export default function BottomNav() {
+  const { menu } = useAkses()
   return (
     <nav className="bottom-nav" aria-label="Navigasi utama">
       {menu.map((m) => (

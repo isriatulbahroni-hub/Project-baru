@@ -1,0 +1,10 @@
+// Pintu masuk publik fitur akses (peran, tim, log audit). Fitur lain hanya mengimpor dari berkas ini.
+export { AksesProvider, useAkses } from './AksesContext'
+export { default as RuteIzin } from './RuteIzin'
+export { default as PemilihAkses } from './PemilihAkses'
+export { default as TimAksesPage } from './TimAksesPage'
+export { default as LogAuditPage } from './LogAuditPage'
+export { ambilKonteksAkses, kampungBisaDibaca } from './api'
+export type { Keanggotaan, KonteksAkses } from './api'
+export { adalahPeranKampung, boleh, bolehBukaRute, LABEL_PERAN, peranDasborDari } from './izin'
+export type { AksiAkses, ModeTampilan, PeranKampung } from './izin'

@@ -35,8 +35,14 @@ export type PembayaranItem = Payment & { bukti_url?: string | null }
 export interface KampungAktif {
   id: string
   nama: string
-  /** true bila pengguna adalah pemilik kampung (boleh mencatat pembayaran & melihat laporan). */
+  /** true bila pengguna boleh mencatat pembayaran dan memproses bukti (pemilik, pengelola, staf). */
   pemilik: boolean
+  /** true bila pengguna bekerja di kos ini (bukan sebagai penghuni): melihat daftar, laporan, dan antrian bukti. */
+  kelola: boolean
+  /** true bila boleh membaca keuangan (pemilik, pengelola, auditor). Staf tidak. */
+  bolehKeuangan: boolean
+  /** true bila boleh mengubah info pembayaran dan keuangan (pemilik, pengelola). */
+  bolehKelolaKeuangan: boolean
 }
 
 export interface InputPembayaran {

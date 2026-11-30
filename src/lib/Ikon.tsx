@@ -9,6 +9,8 @@ export type NamaIkon =
   | 'penghuni'
   | 'pengumuman'
   | 'whatsapp'
+  | 'tim'
+  | 'audit'
 
 /** Bentuk ikon garis 24x24. Warna mengikuti currentColor sehingga tampil sama di semua perangkat (beda dengan emoji). */
 const BENTUK: Record<NamaIkon, ReactNode> = {
@@ -57,6 +59,20 @@ const BENTUK: Record<NamaIkon, ReactNode> = {
     <>
       <path d="M4 10v4h3l7 4V6l-7 4z" />
       <path d="M17.5 9.5a4 4 0 0 1 0 5" />
+    </>
+  ),
+  tim: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 19.5a6 6 0 0 1 12 0" />
+      <circle cx="17" cy="9" r="2.4" />
+      <path d="M16.5 14.2a4.8 4.8 0 0 1 4.5 5.3" />
+    </>
+  ),
+  audit: (
+    <>
+      <path d="M12 3 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6z" />
+      <path d="M9 12l2.2 2.2L15.5 10" />
     </>
   ),
   whatsapp: (

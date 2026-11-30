@@ -1,5 +1,6 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import type { Kampung } from '../../lib/types'
+import { useAkses } from '../akses'
 import BuatKos from './BuatKos'
 import DaftarKamar from './DaftarKamar'
 import DaftarPenghuni from './DaftarPenghuni'
@@ -28,6 +29,7 @@ const LABEL_TAB: { nilai: Tab; label: string }[] = [
 /** Halaman modul kos (rute /kos): denah kamar, kelola kamar, kelola penghuni. */
 export default function KosPage() {
   const { kampung, loading, error, muatUlang, setKampung } = useKampungKos()
+  const { muatUlang: muatUlangAkses } = useAkses()
 
   if (loading) return <p className="kos-teks-kecil">Memuat data kos…</p>
   if (error) {
@@ -42,7 +44,17 @@ export default function KosPage() {
       </div>
     )
   }
-  if (!kampung) return <BuatKos onSelesai={setKampung} />
+  if (!kampung) {
+    return (
+      <BuatKos
+        onSelesai={(k) => {
+          setKampung(k)
+          // Trigger database menjadikan pembuatnya pemilik; muat ulang agar menu dan peran ikut berubah.
+          muatUlangAkses()
+        }}
+      />
+    )
+  }
   return <KosIsi kampung={kampung} />
 }
 
