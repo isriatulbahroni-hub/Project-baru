@@ -5,6 +5,7 @@ import { CaraBayar, FormInfoBayar } from '../infobayar'
 import { KeuanganPanel } from '../keuangan'
 import DaftarTagihan from './DaftarTagihan'
 import PanelLaporan from './PanelLaporan'
+import type { KampungAktif } from './types'
 import { useKampung } from './useKampung'
 import './tagihan.css'
 
@@ -17,6 +18,14 @@ const TAB: { nilai: Tab; label: string }[] = [
   { nilai: 'infobayar', label: 'Cara bayar' },
 ]
 
+/** Tab yang boleh dibuka: staf tidak melihat keuangan, auditor tidak mengubah info bayar. */
+function tabBoleh(nilai: Tab, k: KampungAktif): boolean {
+  if (!k.kelola) return false
+  if (nilai === 'keuangan') return k.bolehKeuangan
+  if (nilai === 'infobayar') return k.bolehKelolaKeuangan
+  return true
+}
+
 function tabDariUrl(nilai: string | null): Tab {
   return TAB.find((t) => t.nilai === nilai)?.nilai ?? 'daftar'
 }
@@ -24,7 +33,7 @@ function tabDariUrl(nilai: string | null): Tab {
 export default function TagihanPage() {
   const { kampung, loading, error } = useKampung()
   const [params] = useSearchParams()
-  const [tab, setTab] = useState<Tab>(() => tabDariUrl(params.get('tab')))
+  const [tabPilihan, setTab] = useState<Tab>(() => tabDariUrl(params.get('tab')))
 
   if (loading) return <p className="tg-info">Memuat…</p>
   if (error) {
@@ -43,13 +52,16 @@ export default function TagihanPage() {
     )
   }
 
+  const tabTersedia = TAB.filter((t) => tabBoleh(t.nilai, kampung))
+  const tab: Tab = tabTersedia.some((t) => t.nilai === tabPilihan) ? tabPilihan : 'daftar'
+
   return (
     <section className="tg">
       <h1>Tagihan</h1>
 
-      {kampung.pemilik && (
+      {kampung.kelola && (
         <div className="tg-tabs" role="tablist" aria-label="Bagian tagihan">
-          {TAB.map((t) => (
+          {tabTersedia.map((t) => (
             <button
               key={t.nilai}
               type="button"
@@ -64,15 +76,15 @@ export default function TagihanPage() {
         </div>
       )}
 
-      {kampung.pemilik && tab === 'laporan' ? (
+      {kampung.kelola && tab === 'laporan' ? (
         <PanelLaporan kampungId={kampung.id} />
-      ) : kampung.pemilik && tab === 'keuangan' ? (
+      ) : kampung.kelola && tab === 'keuangan' ? (
         <KeuanganPanel kampungId={kampung.id} />
-      ) : kampung.pemilik && tab === 'infobayar' ? (
+      ) : kampung.kelola && tab === 'infobayar' ? (
         <FormInfoBayar kampungId={kampung.id} />
       ) : (
         <>
-          {!kampung.pemilik && <CaraBayar kampungId={kampung.id} />}
+          {!kampung.kelola && <CaraBayar kampungId={kampung.id} />}
           {kampung.pemilik && <AntrianBukti kampungId={kampung.id} />}
           <DaftarTagihan kampungId={kampung.id} pemilik={kampung.pemilik} />
         </>

@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import { LogAuditPage, RuteIzin, TimAksesPage } from '../features/akses'
 import { AturUlangPage, LoginPage, ProtectedRoute } from '../features/auth'
 import { KosPage } from '../features/kos'
 import { NotifikasiPage } from '../features/notifikasi'
@@ -14,10 +15,14 @@ export default function AppRoutes() {
       <Route path="/atur-ulang" element={<AturUlangPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route index element={<BerandaPage />} />
-          <Route path="kos" element={<KosPage />} />
-          <Route path="tagihan" element={<TagihanPage />} />
-          <Route path="notifikasi" element={<NotifikasiPage />} />
+          <Route element={<RuteIzin />}>
+            <Route index element={<BerandaPage />} />
+            <Route path="kos" element={<KosPage />} />
+            <Route path="tagihan" element={<TagihanPage />} />
+            <Route path="notifikasi" element={<NotifikasiPage />} />
+            <Route path="tim" element={<TimAksesPage />} />
+            <Route path="audit" element={<LogAuditPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
