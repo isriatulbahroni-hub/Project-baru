@@ -1,5 +1,6 @@
 import { pesanError } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
+import { ambilKonteksAkses } from '../akses'
 import type { Kampung, Lease, Room, StatusKamar, Tenant } from '../../lib/types'
 
 /** Error dengan pesan bahasa Indonesia yang aman ditampilkan langsung ke pengguna. */
@@ -21,14 +22,18 @@ export function pesanKos(err: unknown): string {
 // Kampung (kos)
 // ---------------------------------------------------------------------------
 
-/** Kos milik pengguna yang login (dibatasi RLS). Mengambil yang pertama dibuat. */
+/**
+ * Kos aktif pengguna (dibatasi RLS). Mengikuti kos yang dipilih di pemilih kos; bila belum punya
+ * keanggotaan, jatuh ke kos pertama yang terlihat (null berarti belum punya kos).
+ */
 export async function ambilKampungKos(): Promise<Kampung | null> {
-  const { data, error } = await supabase
-    .from('kampung')
-    .select('*')
-    .eq('type', 'kos')
-    .order('created_at', { ascending: true })
-    .limit(1)
+  const { data: sesi } = await supabase.auth.getSession()
+  const userId = sesi.session?.user.id
+  const aktif = userId ? (await ambilKonteksAkses(userId)).kampungAktif : null
+
+  let q = supabase.from('kampung').select('*').eq('type', 'kos')
+  if (aktif) q = q.eq('id', aktif.kampungId)
+  const { data, error } = await q.order('created_at', { ascending: true }).limit(1)
   if (error) throw error
   const baris = (data ?? []) as Kampung[]
   return baris[0] ?? null
