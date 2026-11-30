@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase'
+import { ambilKonteksAkses, boleh } from '../akses'
 import type { Payment, Tagihan } from '../../lib/types'
 import { hitungLaporan } from './laporan'
 import { awalBulanIso, bulanIniWIB, geserBulan, tanggalKeIso } from './tanggal'
@@ -44,40 +45,38 @@ function bukanNull<T>(x: T | null): x is T {
   return x !== null
 }
 
-/** Kampung aktif pengguna + apakah dia pemiliknya. */
+/**
+ * Kampung aktif pengguna. Sebagai pengelola (mode kelola) kampung dan izinnya dari kampung_members;
+ * sebagai penghuni kampung dari profil dan semua izin kelola mati.
+ */
 export async function ambilKampungAktif(userId: string): Promise<KampungAktif | null> {
-  const { data: profil, error: errProfil } = await supabase
-    .from('profiles')
-    .select('kampung_id')
-    .eq('id', userId)
-    .maybeSingle()
-  if (errProfil) throw errProfil
-
-  let kampungId = (profil?.kampung_id as string | null | undefined) ?? null
-  if (!kampungId) {
-    const { data: milik, error: errMilik } = await supabase
-      .from('kampung')
-      .select('id')
-      .eq('owner_id', userId)
-      .order('created_at', { ascending: true })
-      .limit(1)
-      .maybeSingle()
-    if (errMilik) throw errMilik
-    kampungId = (milik?.id as string | undefined) ?? null
+  const ctx = await ambilKonteksAkses(userId)
+  if (ctx.mode === 'kelola' && ctx.kampungAktif && boleh(ctx.peran, 'baca')) {
+    return {
+      id: ctx.kampungAktif.kampungId,
+      nama: ctx.kampungAktif.namaKampung,
+      pemilik: boleh(ctx.peran, 'operasional'),
+      kelola: true,
+      bolehKeuangan: boleh(ctx.peran, 'baca_keuangan'),
+      bolehKelolaKeuangan: boleh(ctx.peran, 'keuangan'),
+    }
   }
+
+  const { data: profil, error: errProfil } = await supabase.from('profiles').select('kampung_id').eq('id', userId).maybeSingle()
+  if (errProfil) throw errProfil
+  const kampungId = (profil?.kampung_id as string | null | undefined) ?? null
   if (!kampungId) return null
 
-  const { data: kampung, error: errKampung } = await supabase
-    .from('kampung')
-    .select('id, nama, owner_id')
-    .eq('id', kampungId)
-    .maybeSingle()
+  const { data: kampung, error: errKampung } = await supabase.from('kampung').select('id, nama').eq('id', kampungId).maybeSingle()
   if (errKampung) throw errKampung
   if (!kampung) return null
   return {
     id: kampung.id as string,
     nama: kampung.nama as string,
-    pemilik: kampung.owner_id === userId,
+    pemilik: false,
+    kelola: false,
+    bolehKeuangan: false,
+    bolehKelolaKeuangan: false,
   }
 }
 

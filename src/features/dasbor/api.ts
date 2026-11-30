@@ -1,17 +1,16 @@
 import { supabase } from '../../lib/supabase'
+import { ambilKonteksAkses, kampungBisaDibaca } from '../akses'
 import type { PrioritasPerawatan, StatusPerawatan } from '../../lib/types'
 import type { BarisAktivitas, Properti, RingkasanDasbor } from './tipe'
 
-/** Properti milik pengguna. Kosong bila ia bukan pengelola kos mana pun (mis. penghuni). */
+/**
+ * Properti yang boleh dibaca pengguna lewat keanggotaannya (pemilik, pengelola, staf, auditor).
+ * Kosong bila ia hanya penghuni, teknisi, atau sedang memakai mode penghuni.
+ */
 export async function ambilProperti(userId: string): Promise<Properti[]> {
-  const { data, error } = await supabase
-    .from('kampung')
-    .select('id, nama')
-    .eq('owner_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(50)
-  if (error) throw error
-  return (data ?? []) as Properti[]
+  const ctx = await ambilKonteksAkses(userId)
+  if (ctx.mode !== 'kelola') return []
+  return kampungBisaDibaca(ctx).map((k) => ({ id: k.kampungId, nama: k.namaKampung }))
 }
 
 // Bentuk mentah JSON dari fungsi SQL public.ringkasan_dasbor (snake_case).
