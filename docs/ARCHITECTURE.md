@@ -31,16 +31,18 @@ mengimpor dari `index.ts` itu, bukan dari file internalnya.
 
 ## Kepemilikan folder
 
-Tabel di bawah masih pembagian lama dan sedang diperbarui Claude 1 untuk 8 Claude
-(lihat PR `claude-1/peran-audit`). Folder game dan dunia sudah dihapus.
+Pembagian awal untuk lima Claude pertama. Fitur yang ditambahkan sesudahnya dikerjakan Claude lain dan belum
+ditetapkan pemiliknya di sini; tulis pemiliknya di README fitur masing-masing atau di sini.
+Folder game dan dunia 3D sudah dihapus.
 
 | Pemilik | Folder |
 |---|---|
-| Claude 1 | `src/app`, `src/lib` (kecuali `types`), `src/features/auth`, config root, CI, docs |
+| Claude 1 | `src/app`, `src/lib` (kecuali `types`), `src/features/auth`, `src/features/akses`, config root, CI, docs |
 | Claude 2 | `supabase/` dan `src/lib/types` |
 | Claude 3 | `src/features/kos` |
 | Claude 4 | `src/features/tagihan` |
 | Claude 5 | `src/features/notifikasi` |
+| Belum ditetapkan | `bukti`, `infobayar`, `portal`, `dasbor`, `keuangan`, `kontrak`, `perawatan` di `src/features` |
 
 Aturan: hanya ubah folder milikmu. Butuh perubahan di folder orang lain? Tulis di
 deskripsi PR atau minta pemiliknya. Pendaftaran route baru dilakukan di
@@ -112,15 +114,20 @@ npm run lint && npm test && npm run build
   hitungan di berkas murni seperti `src/features/kontrak/hitung.ts` dan `supabase/functions/_pembayaran/*.ts`.
 - Impor tes memakai ekstensi `.ts` penuh, mis. `../../src/features/bukti/util.ts`.
 - `tests/pembayaran/midtrans.test.ts` saat ini hanya placeholder dan gagal (mengimpor `./pembantu.ts` yang tidak ada).
-  CI belum menjalankan `npm test` karena itu; tambahkan langkahnya setelah tes tersebut ditulis ulang.
+  Saat ini CI hanya menjalankan lint dan build. Untuk menjalankan tes di CI tambahkan langkah
+  `node --test $(find tests -name '*.test.ts' -not -path 'tests/pembayaran/*')` setelah langkah lint di
+  `.github/workflows/ci.yml` (mengubah berkas workflow butuh izin `workflow` pada token), lalu ganti menjadi `npm test`
+  setelah tes Midtrans ditulis ulang.
 
 ## Hak akses (RLS)
-- Tabel inti keuangan (`invoices`, `payments`, `payment_info`, `reminder_logs`, `payment_proofs`) masih memakai
-  `is_kampung_owner`, jadi hanya pemilik yang bisa menulis.
-- Tabel yang lebih baru (perawatan dan lainnya) memakai `private.punya_akses(kampung, aksi)` dengan peran
-  pemilik, pengelola, staf, dan auditor (tabel `kampung_members`).
-- Memindahkan tabel keuangan ke `punya_akses('keuangan')` harus dilakukan sekaligus, termasuk RPC `setujui_bukti` dan
-  `tolak_bukti`, supaya pengelola bisa mencatat pembayaran dan menyetujui bukti secara konsisten.
+- Akses ditentukan fungsi `private.punya_akses(kampung, aksi)` berdasarkan tabel `kampung_members`
+  (peran: pemilik, pengelola, staf, teknisi, auditor). Aksi: `anggota`, `tim`, `audit`, `keuangan`,
+  `baca_keuangan`, `operasional`, `baca`. Tabelnya sama dengan `IZIN` di `src/features/akses/izin.ts`; ubah keduanya bersamaan.
+- Tabel keuangan dan operasional (`invoices`, `payments`, `payment_info`, `payment_proofs`, `reminder_logs`, `tenants`)
+  serta RPC bukti (`setujui_bukti`, `tolak_bukti`, `tandai_file_bukti_dihapus`) dan policy Storage `bukti-bayar`
+  memakai `punya_akses`. Bukti transfer bisa diproses pemilik, pengelola, dan staf (aksi `operasional`).
+- Penghuni dibatasi lewat `my_tenant_ids()` dan `my_tenant_kampung_ids()`. Aplikasi hanya menyembunyikan menu sesuai peran;
+  yang menegakkan akses tetap RLS.
 
 ## Bukti transfer dan penghapusan file otomatis
 - Penghuni mengunggah foto ke bucket privat `bukti-bayar` (`<kampung_id>/<invoice_id>/<uuid>.jpg`), dicatat di `payment_proofs`.
