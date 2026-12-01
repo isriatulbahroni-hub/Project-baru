@@ -1,8 +1,11 @@
 /**
  * Tipe database Kampung Master (Supabase, skema `public`).
- * Dibuat dari migrasi di supabase/migrations (bentuk sama dengan `supabase gen types typescript`).
- * Setelah skema berubah, buat ulang:
- *   npx supabase gen types typescript --local > src/lib/types.ts
+ * Cermin SEBAGIAN skema: tabel inti (kos, penghuni, tagihan, pembayaran) ditambah bukti transfer, info bayar,
+ * pengingat, push, dan kampung_members. Tabel fitur lain (kontrak, perawatan tiket, inventaris, meter, gateway,
+ * dan seterusnya) belum dimasukkan karena klien Supabase belum memakai tipe ini.
+ * Untuk salinan lengkap dari database:
+ *   npx supabase gen types typescript --project-id <ref> > src/lib/types.ts
+ * lalu tambahkan kembali bagian "Alias praktis" di bagian bawah berkas ini.
  */
 
 export type Json =
@@ -160,6 +163,33 @@ export type Database = {
           }
         ]
       }
+      kampung_members: {
+        Row: {
+          id: string
+          kampung_id: string
+          profile_id: string
+          peran: string
+          dibuat_oleh: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          kampung_id: string
+          profile_id: string
+          peran: string
+          dibuat_oleh?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          kampung_id?: string
+          profile_id?: string
+          peran?: string
+          dibuat_oleh?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       leases: {
         Row: {
           id: string
@@ -282,6 +312,137 @@ export type Database = {
           }
         ]
       }
+      payment_info: {
+        Row: {
+          kampung_id: string
+          bank_nama: string | null
+          bank_rekening: string | null
+          bank_atas_nama: string | null
+          kontak_wa: string | null
+          catatan: string | null
+          qris_path: string | null
+          updated_at: string
+        }
+        Insert: {
+          kampung_id: string
+          bank_nama?: string | null
+          bank_rekening?: string | null
+          bank_atas_nama?: string | null
+          kontak_wa?: string | null
+          catatan?: string | null
+          qris_path?: string | null
+          updated_at?: string
+        }
+        Update: {
+          kampung_id?: string
+          bank_nama?: string | null
+          bank_rekening?: string | null
+          bank_atas_nama?: string | null
+          kontak_wa?: string | null
+          catatan?: string | null
+          qris_path?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_info_kampung_id_fkey"
+            columns: ["kampung_id"]
+            isOneToOne: true
+            referencedRelation: "kampung"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      payment_proofs: {
+        Row: {
+          id: string
+          kampung_id: string
+          invoice_id: string
+          tenant_id: string
+          file_path: string | null
+          jumlah_klaim: number | null
+          metode: Database["public"]["Enums"]["metode_bayar"]
+          catatan: string | null
+          status: Database["public"]["Enums"]["status_bukti"]
+          alasan_tolak: string | null
+          payment_id: string | null
+          diputuskan_oleh: string | null
+          diputuskan_pada: string | null
+          file_dihapus_pada: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          kampung_id: string
+          invoice_id: string
+          tenant_id: string
+          file_path?: string | null
+          jumlah_klaim?: number | null
+          metode?: Database["public"]["Enums"]["metode_bayar"]
+          catatan?: string | null
+          status?: Database["public"]["Enums"]["status_bukti"]
+          alasan_tolak?: string | null
+          payment_id?: string | null
+          diputuskan_oleh?: string | null
+          diputuskan_pada?: string | null
+          file_dihapus_pada?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          kampung_id?: string
+          invoice_id?: string
+          tenant_id?: string
+          file_path?: string | null
+          jumlah_klaim?: number | null
+          metode?: Database["public"]["Enums"]["metode_bayar"]
+          catatan?: string | null
+          status?: Database["public"]["Enums"]["status_bukti"]
+          alasan_tolak?: string | null
+          payment_id?: string | null
+          diputuskan_oleh?: string | null
+          diputuskan_pada?: string | null
+          file_dihapus_pada?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_proofs_kampung_id_fkey"
+            columns: ["kampung_id"]
+            isOneToOne: false
+            referencedRelation: "kampung"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_proofs_invoice_id_kampung_id_fkey"
+            columns: ["invoice_id", "kampung_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "kampung_id"]
+          },
+          {
+            foreignKeyName: "payment_proofs_tenant_id_kampung_id_fkey"
+            columns: ["tenant_id", "kampung_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id", "kampung_id"]
+          },
+          {
+            foreignKeyName: "payment_proofs_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_proofs_diputuskan_oleh_fkey"
+            columns: ["diputuskan_oleh"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       payments: {
         Row: {
           id: string
@@ -292,6 +453,7 @@ export type Database = {
           dibayar_pada: string
           catatan: string | null
           created_at: string
+          bukti_url: string | null
         }
         Insert: {
           id?: string
@@ -302,6 +464,7 @@ export type Database = {
           dibayar_pada?: string
           catatan?: string | null
           created_at?: string
+          bukti_url?: string | null
         }
         Update: {
           id?: string
@@ -312,6 +475,7 @@ export type Database = {
           dibayar_pada?: string
           catatan?: string | null
           created_at?: string
+          bukti_url?: string | null
         }
         Relationships: [
           {
@@ -367,6 +531,141 @@ export type Database = {
             foreignKeyName: "profiles_kampung_id_fkey"
             columns: ["kampung_id"]
             isOneToOne: false
+            referencedRelation: "kampung"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          id: string
+          profile_id: string
+          endpoint: string
+          p256dh_key: string
+          auth_key: string
+          user_agent: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          profile_id: string
+          endpoint: string
+          p256dh_key: string
+          auth_key: string
+          user_agent?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          profile_id?: string
+          endpoint?: string
+          p256dh_key?: string
+          auth_key?: string
+          user_agent?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      reminder_logs: {
+        Row: {
+          id: string
+          kampung_id: string
+          tenant_id: string
+          invoice_id: string | null
+          kanal: string
+          pesan: string
+          dikirim_oleh: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          kampung_id: string
+          tenant_id: string
+          invoice_id?: string | null
+          kanal?: string
+          pesan: string
+          dikirim_oleh?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          kampung_id?: string
+          tenant_id?: string
+          invoice_id?: string | null
+          kanal?: string
+          pesan?: string
+          dikirim_oleh?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_logs_kampung_id_fkey"
+            columns: ["kampung_id"]
+            isOneToOne: false
+            referencedRelation: "kampung"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reminder_logs_tenant_id_kampung_id_fkey"
+            columns: ["tenant_id", "kampung_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id", "kampung_id"]
+          },
+          {
+            foreignKeyName: "reminder_logs_invoice_id_kampung_id_fkey"
+            columns: ["invoice_id", "kampung_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "kampung_id"]
+          },
+          {
+            foreignKeyName: "reminder_logs_dikirim_oleh_fkey"
+            columns: ["dikirim_oleh"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      reminder_settings: {
+        Row: {
+          kampung_id: string
+          aktif: boolean
+          hari_offset: number[]
+          kirim_push: boolean
+          kirim_email: boolean
+          updated_at: string
+        }
+        Insert: {
+          kampung_id: string
+          aktif?: boolean
+          hari_offset?: number[]
+          kirim_push?: boolean
+          kirim_email?: boolean
+          updated_at?: string
+        }
+        Update: {
+          kampung_id?: string
+          aktif?: boolean
+          hari_offset?: number[]
+          kirim_push?: boolean
+          kirim_email?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_settings_kampung_id_fkey"
+            columns: ["kampung_id"]
+            isOneToOne: true
             referencedRelation: "kampung"
             referencedColumns: ["id"]
           }
@@ -494,6 +793,14 @@ export type Database = {
       my_tenant_ids: { Args: never; Returns: string[] }
       my_tenant_kampung_ids: { Args: never; Returns: string[] }
       my_room_ids: { Args: never; Returns: string[] }
+      setujui_bukti: { Args: { p_bukti: string; p_jumlah?: number }; Returns: string }
+      tolak_bukti: { Args: { p_bukti: string; p_alasan?: string }; Returns: string }
+      tandai_file_bukti_dihapus: { Args: { p_bukti: string }; Returns: undefined }
+      daftar_push: {
+        Args: { p_endpoint: string; p_p256dh_key: string; p_auth_key: string; p_user_agent?: string }
+        Returns: undefined
+      }
+      generate_tagihan_bulanan: { Args: { p_periode?: string }; Returns: number }
     }
     Enums: {
       kampung_type: "kos" | "rt"
@@ -501,6 +808,7 @@ export type Database = {
       peran_pengguna: "pemilik" | "penghuni"
       prioritas_perawatan: "rendah" | "sedang" | "tinggi"
       status_kamar: "kosong" | "terisi" | "perawatan"
+      status_bukti: "menunggu" | "disetujui" | "ditolak"
       status_kontrak: "aktif" | "selesai" | "dibatalkan"
       status_penghuni: "aktif" | "keluar"
       status_perawatan: "baru" | "diproses" | "selesai" | "ditolak"
@@ -530,12 +838,19 @@ export type Payment = Tables<"payments">
 export type MaintenanceRequest = Tables<"maintenance_requests">
 export type Announcement = Tables<"announcements">
 export type Tagihan = PublicSchema["Views"]["v_tagihan"]["Row"]
+export type PaymentProof = Tables<"payment_proofs">
+export type PaymentInfo = Tables<"payment_info">
+export type ReminderLog = Tables<"reminder_logs">
+export type ReminderSettings = Tables<"reminder_settings">
+export type PushSubscription = Tables<"push_subscriptions">
+export type KampungMember = Tables<"kampung_members">
 
 export type KampungType = Enums<"kampung_type">
 export type PeranPengguna = Enums<"peran_pengguna">
 export type StatusKamar = Enums<"status_kamar">
 export type StatusPenghuni = Enums<"status_penghuni">
 export type StatusKontrak = Enums<"status_kontrak">
+export type StatusBukti = Enums<"status_bukti">
 export type StatusTagihan = Enums<"status_tagihan">
 export type MetodeBayar = Enums<"metode_bayar">
 export type StatusPerawatan = Enums<"status_perawatan">
